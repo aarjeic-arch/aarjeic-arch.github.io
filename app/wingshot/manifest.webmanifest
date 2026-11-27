@@ -1,0 +1,18 @@
+{
+  "name": "WINGSHOT: The Hand-Tracked Arcade",
+  "short_name": "WINGSHOT",
+  "description": "Real-time hand-tracked 3D arcade duck shooting with holographic digital gloves.",
+  "start_url": "/",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#0b1522",
+  "theme_color": "#0b1522",
+  "icons": [
+    {
+      "src": "/icons/wingshot-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

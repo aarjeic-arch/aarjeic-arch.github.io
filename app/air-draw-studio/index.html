@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>AIR DRAW STUDIO ✦ رسم بالإصبع</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#080C14;--gold:#F5C842;--cyan:#00F0FF;--pink:#FF2D78;
+  --green:#00FF88;--white:#EEF2FF
+}
+html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);
+  font-family:'Segoe UI',system-ui,sans-serif;touch-action:none}
+
+/* VIDEO BEHIND */
+#video{position:fixed;top:0;left:0;width:100%;height:100%;
+  object-fit:cover;z-index:0;opacity:0;pointer-events:none}
+
+/* DRAWING CANVAS (ON TOP) */
+#drawCanvas{position:fixed;inset:0;z-index:2;cursor:none}
+
+/* CAMERA FEED CANVAS */
+#camCanvas{position:fixed;inset:0;z-index:1;opacity:.35;pointer-events:none}
+
+/* ── TOP HUD ── */
+#hud{position:fixed;top:0;left:0;right:0;z-index:10;
+  padding:10px 14px;display:flex;align-items:center;justify-content:space-between;
+  background:linear-gradient(180deg,rgba(8,12,20,.95) 0%,transparent 100%)}
+.hud-logo{font-size:15px;font-weight:800;letter-spacing:3px;
+  color:var(--gold);text-shadow:0 0 16px rgba(245,200,66,.5)}
+.hud-logo span{font-size:10px;display:block;color:rgba(255,255,255,.4);
+  letter-spacing:2px;font-weight:400;margin-top:1px}
+.hud-status{display:flex;align-items:center;gap:6px;font-size:11px;
+  color:rgba(255,255,255,.5);letter-spacing:1px}
+.live-dot{width:7px;height:7px;border-radius:50%;background:var(--green);
+  box-shadow:0 0 8px var(--green);animation:pulse .9s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(.85)}}
+
+/* ── GESTURE PANEL (RIGHT) ── */
+#gpanel{position:fixed;right:0;top:50%;transform:translateY(-50%);
+  z-index:10;display:flex;flex-direction:column;gap:4px;padding:6px}
+.gp-item{width:46px;height:46px;border-radius:12px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  background:rgba(8,12,20,.75);border:1.5px solid rgba(255,255,255,.08);
+  cursor:pointer;transition:all .2s;gap:2px}
+.gp-item:active,.gp-item.active{background:rgba(245,200,66,.15);
+  border-color:var(--gold);box-shadow:0 0 14px rgba(245,200,66,.2)}
+.gp-icon{font-size:16px}
+.gp-label{font-size:7px;color:rgba(255,255,255,.4);letter-spacing:.5px}
+.gp-item.active .gp-label{color:var(--gold)}
+
+/* ── COLOR PICKER ── */
+#colorPicker{position:fixed;bottom:80px;left:50%;transform:translateX(-50%);
+  z-index:10;display:flex;gap:8px;padding:8px 14px;
+  background:rgba(8,12,20,.85);border:1px solid rgba(255,255,255,.08);
+  border-radius:40px;backdrop-filter:blur(12px)}
+.color-btn{width:28px;height:28px;border-radius:50%;cursor:pointer;
+  border:2px solid transparent;transition:all .2s;flex-shrink:0}
+.color-btn.active{border-color:#fff;transform:scale(1.2);
+  box-shadow:0 0 12px currentColor}
+
+/* ── SIZE SLIDER ── */
+#sizeSlider{position:fixed;bottom:130px;right:10px;z-index:10;
+  display:flex;flex-direction:column;align-items:center;gap:6px}
+.sz-label{font-size:9px;color:rgba(255,255,255,.4);letter-spacing:1px}
+input[type=range]{
+  writing-mode:vertical-lr;direction:rtl;
+  -webkit-appearance:slider-vertical;
+  width:24px;height:100px;
+  accent-color:var(--gold);cursor:pointer;
+  background:rgba(255,255,255,.08);border-radius:4px}
+
+/* ── BOTTOM BAR ── */
+#bottomBar{position:fixed;bottom:0;left:0;right:0;z-index:10;
+  padding:10px 14px;display:flex;align-items:center;justify-content:space-between;
+  background:linear-gradient(0deg,rgba(8,12,20,.95) 0%,transparent 100%)}
+.bb-btn{padding:8px 16px;border-radius:20px;font-size:12px;
+  border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.05);
+  color:rgba(255,255,255,.7);cursor:pointer;transition:all .2s;letter-spacing:1px}
+.bb-btn:active{background:rgba(245,200,66,.15);border-color:var(--gold);color:var(--gold)}
+.bb-center{font-size:10px;color:rgba(255,255,255,.3);letter-spacing:2px;text-align:center}
+
+/* ── GESTURE GUIDE ── */
+#guide{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);
+  z-index:20;text-align:center;pointer-events:none;
+  opacity:1;transition:opacity 1s ease}
+#guide.hide{opacity:0}
+.guide-icon{font-size:52px;margin-bottom:14px;animation:bounce .8s ease-in-out infinite alternate}
+@keyframes bounce{from{transform:translateY(0)}to{transform:translateY(-8px)}}
+.guide-text{font-size:16px;color:rgba(255,255,255,.8);line-height:2;
+  background:rgba(8,12,20,.7);padding:16px 24px;border-radius:14px;
+  border:1px solid rgba(255,255,255,.1);backdrop-filter:blur(10px)}
+.guide-text strong{color:var(--gold)}
+
+/* ── FINGER CURSOR ── */
+#cursor{position:fixed;z-index:15;pointer-events:none;
+  width:20px;height:20px;margin:-10px 0 0 -10px;
+  border-radius:50%;transition:transform .1s;display:none}
+#cursor.drawing{display:block}
+</style>
+</head>
+<body>
+
+<video id="video" autoplay muted playsinline></video>
+<canvas id="camCanvas"></canvas>
+<canvas id="drawCanvas"></canvas>
+
+<div id="cursor"></div>
+
+<!-- TOP HUD -->
+<div id="hud">
+  <div class="hud-logo">AIR DRAW<span>STUDIO ✦ S24 ULTRA</span></div>
+  <div class="hud-status">
+    <div class="live-dot"></div>
+    <span id="statusText">جاري التهيئة...</span>
+  </div>
+</div>
+
+<!-- GESTURE PANEL -->
+<div id="gpanel">
+  <div class="gp-item active" id="btn-draw" onclick="setMode('draw')" title="رسم">
+    <div class="gp-icon">✏️</div><div class="gp-label">DRAW</div>
+  </div>
+  <div class="gp-item" id="btn-erase" onclick="setMode('erase')" title="محو">
+    <div class="gp-icon">🔲</div><div class="gp-label">ERASE</div>
+  </div>
+  <div class="gp-item" id="btn-neon" onclick="toggleNeon()" title="نيون">
+    <div class="gp-icon">💥</div><div class="gp-label">NEON</div>
+  </div>
+  <div class="gp-item" id="btn-spray" onclick="setMode('spray')" title="رذاذ">
+    <div class="gp-icon">🌪️</div><div class="gp-label">SPRAY</div>
+  </div>
+</div>
+
+<!-- COLOR PICKER -->
+<div id="colorPicker" id="cp">
+  <div class="color-btn active" style="background:#F5C842" onclick="setColor('#F5C842',this)"></div>
+  <div class="color-btn" style="background:#00F0FF" onclick="setColor('#00F0FF',this)"></div>
+  <div class="color-btn" style="background:#FF2D78" onclick="setColor('#FF2D78',this)"></div>
+  <div class="color-btn" style="background:#00FF88" onclick="setColor('#00FF88',this)"></div>
+  <div class="color-btn" style="background:#B44FFF" onclick="setColor('#B44FFF',this)"></div>
+  <div class="color-btn" style="background:#FF8C00" onclick="setColor('#FF8C00',this)"></div>
+  <div class="color-btn" style="background:#FFFFFF" onclick="setColor('#FFFFFF',this)"></div>
+</div>
+
+<!-- SIZE SLIDER -->
+<div id="sizeSlider">
+  <div class="sz-label">SIZE</div>
+  <input type="range" id="sizeRange" min="2" max="40" value="8" orient="vertical"
+    oninput="brushSize=parseInt(this.value)">
+</div>
+
+<!-- BOTTOM BAR -->
+<div id="bottomBar">
+  <button class="bb-btn" onclick="clearCanvas()">🗑️ مسح</button>
+  <div class="bb-center" id="gestureInfo">☝️ أشر بإصبعك للرسم</div>
+  <button class="bb-btn" onclick="saveImage()">💾 حفظ</button>
+</div>
+
+<!-- GUIDE -->
+<div id="guide">
+  <div class="guide-icon">👆</div>
+  <div class="guide-text">
+    <strong>كيفية الاستخدام:</strong><br>
+    ☝️ إصبع واحد → رسم<br>
+    ✌️ إصبعان → إيقاف الرسم<br>
+    🤙 اليد مفتوحة → مسح سريع
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js"></script>
+<script>
+/* ================================================================
+   CONFIG
+================================================================ */
+const video     = document.getElementById('video');
+const camCanvas = document.getElementById('camCanvas');
+const drawCanvas= document.getElementById('drawCanvas');
+const camCtx    = camCanvas.getContext('2d');
+const drawCtx   = drawCanvas.getContext('2d');
+const cursor    = document.getElementById('cursor');
+
+let currentColor = '#F5C842';
+let brushSize    = 8;
+let mode         = 'draw'; // draw|erase|spray
+let neonMode     = false;
+let isDrawing    = false;
+let lastX=null, lastY=null;
+let handPresent  = false;
+
+/* Resize */
+function resize(){
+  camCanvas.width  = drawCanvas.width  = window.innerWidth;
+  camCanvas.height = drawCanvas.height = window.innerHeight;
+}
+resize();
+window.addEventListener('resize', resize);
+
+/* ================================================================
+   DRAWING ENGINE
+================================================================ */
+function drawLine(x1,y1,x2,y2){
+  drawCtx.globalCompositeOperation = mode==='erase'?'destination-out':'source-over';
+  drawCtx.lineCap  = 'round';
+  drawCtx.lineJoin = 'round';
+
+  if(mode==='spray'){
+    drawSpray(x2,y2);
+    return;
+  }
+
+  if(neonMode && mode!=='erase'){
+    // Neon glow effect
+    drawCtx.shadowBlur  = brushSize*3;
+    drawCtx.shadowColor = currentColor;
+    for(let i=0;i<3;i++){
+      drawCtx.lineWidth   = brushSize*(3-i)*.4;
+      drawCtx.strokeStyle = i===0?'rgba(255,255,255,.3)':currentColor;
+      drawCtx.globalAlpha = .5+i*.25;
+      drawCtx.beginPath();
+      if(x1&&y1){drawCtx.moveTo(x1,y1);drawCtx.lineTo(x2,y2);}
+      else{drawCtx.arc(x2,y2,brushSize*.3,0,Math.PI*2);}
+      drawCtx.stroke();
+    }
+  } else {
+    drawCtx.shadowBlur  = neonMode?0:0;
+    drawCtx.shadowColor = 'transparent';
+    drawCtx.globalAlpha = 1;
+    drawCtx.lineWidth   = mode==='erase'?brushSize*4:brushSize;
+    drawCtx.strokeStyle = currentColor;
+    drawCtx.beginPath();
+    if(x1&&y1){drawCtx.moveTo(x1,y1);drawCtx.lineTo(x2,y2);}
+    else{drawCtx.arc(x2,y2,brushSize*.5,0,Math.PI*2);}
+    drawCtx.stroke();
+  }
+  drawCtx.shadowBlur=0; drawCtx.globalAlpha=1;
+  drawCtx.globalCompositeOperation='source-over';
+}
+
+function drawSpray(x,y){
+  const density=35, radius=brushSize*3;
+  drawCtx.globalCompositeOperation='source-over';
+  drawCtx.fillStyle=currentColor;
+  drawCtx.globalAlpha=.4;
+  for(let i=0;i<density;i++){
+    const a=Math.random()*Math.PI*2;
+    const r=Math.random()*radius;
+    drawCtx.beginPath();
+    drawCtx.arc(x+Math.cos(a)*r, y+Math.sin(a)*r, .8,0,Math.PI*2);
+    drawCtx.fill();
+  }
+  drawCtx.globalAlpha=1;
+}
+
+function clearCanvas(){
+  drawCtx.clearRect(0,0,drawCanvas.width,drawCanvas.height);
+}
+
+function saveImage(){
+  // Composite: camCanvas + drawCanvas
+  const tmp=document.createElement('canvas');
+  tmp.width=drawCanvas.width; tmp.height=drawCanvas.height;
+  const tc=tmp.getContext('2d');
+  tc.drawImage(camCanvas,0,0);
+  tc.drawImage(drawCanvas,0,0);
+  const a=document.createElement('a');
+  a.download='air-draw-'+Date.now()+'.png';
+  a.href=tmp.toDataURL('image/png');
+  a.click();
+}
+
+/* ================================================================
+   CONTROLS
+================================================================ */
+function setMode(m){
+  mode=m;
+  document.querySelectorAll('.gp-item').forEach(el=>el.classList.remove('active'));
+  document.getElementById('btn-'+m)?.classList.add('active');
+}
+function setColor(c,el){
+  currentColor=c;
+  document.querySelectorAll('.color-btn').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+  cursor.style.background=c;
+}
+function toggleNeon(){
+  neonMode=!neonMode;
+  document.getElementById('btn-neon').classList.toggle('active',neonMode);
+}
+
+// Init cursor color
+cursor.style.background=currentColor;
+cursor.style.boxShadow=`0 0 10px ${currentColor}`;
+
+/* ================================================================
+   MEDIAPIPE HANDS
+================================================================ */
+function countExtendedFingers(lm){
+  // Returns count of extended fingers (excluding thumb)
+  const tips=[8,12,16,20];
+  const mids=[6,10,14,18];
+  let count=0;
+  tips.forEach((t,i)=>{
+    if(lm[t].y < lm[mids[i]].y) count++;
+  });
+  return count;
+}
+
+function isHandOpen(lm){
+  return countExtendedFingers(lm)>=4;
+}
+
+function indexTipPos(lm){
+  return {x:lm[8].x, y:lm[8].y};
+}
+
+let guideShown=true;
+const hands = new Hands({locateFile:f=>`https://cdn.jsdelivr.net/npm/@mediapipe/hands/${f}`});
+hands.setOptions({
+  maxNumHands:1,
+  modelComplexity:1,
+  minDetectionConfidence:.7,
+  minTrackingConfidence:.6
+});
+
+hands.onResults(results=>{
+  // Draw camera feed
+  camCtx.save();
+  camCtx.scale(-1,1);
+  camCtx.drawImage(results.image,-camCanvas.width,0,camCanvas.width,camCanvas.height);
+  camCtx.restore();
+
+  if(!results.multiHandLandmarks||results.multiHandLandmarks.length===0){
+    handPresent=false; isDrawing=false; lastX=lastY=null;
+    cursor.classList.remove('drawing');
+    document.getElementById('gestureInfo').textContent='☝️ أشر بإصبعك للرسم';
+    return;
+  }
+
+  if(guideShown){
+    guideShown=false;
+    document.getElementById('guide').classList.add('hide');
+  }
+
+  handPresent=true;
+  const lm = results.multiHandLandmarks[0];
+  const ext = countExtendedFingers(lm);
+  const open= isHandOpen(lm);
+  const tip = indexTipPos(lm);
+
+  // Mirror X (camera is mirrored)
+  const sx = (1-tip.x)*window.innerWidth;
+  const sy = tip.y*window.innerHeight;
+
+  // Move cursor
+  cursor.style.left=sx+'px';
+  cursor.style.top=sy+'px';
+  cursor.classList.add('drawing');
+  cursor.style.width = cursor.style.height = (brushSize*2+4)+'px';
+  cursor.style.marginLeft = cursor.style.marginTop = -(brushSize+2)+'px';
+  cursor.style.background = mode==='erase'?'rgba(255,255,255,.3)':currentColor;
+  cursor.style.boxShadow = neonMode?`0 0 ${brushSize*3}px ${currentColor}`:'none';
+  cursor.style.border = mode==='erase'?'2px solid rgba(255,255,255,.5)':'none';
+
+  if(open){
+    // Open hand = clear
+    clearCanvas();
+    isDrawing=false; lastX=lastY=null;
+    document.getElementById('gestureInfo').textContent='🤚 مسح الكانفاس...';
+  } else if(ext===1){
+    // One finger = draw
+    drawLine(lastX,lastY,sx,sy);
+    lastX=sx; lastY=sy;
+    isDrawing=true;
+    document.getElementById('gestureInfo').textContent='✏️ رسم نشط — '+mode.toUpperCase();
+  } else {
+    // 2+ fingers = pause
+    isDrawing=false; lastX=null; lastY=null;
+    document.getElementById('gestureInfo').textContent=
+      ext===2?'✌️ إيقاف مؤقت':'🤟 اختر لون / أداة';
+  }
+});
+
+/* ================================================================
+   CAMERA
+================================================================ */
+async function startCamera(){
+  try{
+    const stream=await navigator.mediaDevices.getUserMedia({
+      video:{facingMode:'user', width:{ideal:1280}, height:{ideal:720}},
+      audio:false
+    });
+    video.srcObject=stream;
+    await video.play();
+    document.getElementById('statusText').textContent='الكاميرا نشطة ✓';
+
+    const cam=new Camera(video,{
+      onFrame:async()=>{ await hands.send({image:video}); },
+      width:1280, height:720
+    });
+    cam.start();
+  }catch(e){
+    document.getElementById('statusText').textContent='⚠️ تفعيل الكاميرا مطلوب';
+    console.error(e);
+    // Fallback: mouse drawing
+    startMouseFallback();
+  }
+}
+
+function startMouseFallback(){
+  document.getElementById('guide').innerHTML=
+    `<div class="guide-icon">🖱️</div>
+    <div class="guide-text"><strong>وضع الفأرة</strong><br>اسحب للرسم<br>اضغط مزدوج للمسح</div>`;
+  setTimeout(()=>document.getElementById('guide').classList.add('hide'),3000);
+
+  let mDown=false;
+  drawCanvas.addEventListener('mousedown',e=>{mDown=true;lastX=e.clientX;lastY=e.clientY});
+  drawCanvas.addEventListener('mousemove',e=>{
+    if(!mDown)return;
+    drawLine(lastX,lastY,e.clientX,e.clientY);
+    lastX=e.clientX; lastY=e.clientY;
+  });
+  window.addEventListener('mouseup',()=>{mDown=false;lastX=lastY=null});
+  drawCanvas.addEventListener('dblclick',clearCanvas);
+
+  // Touch fallback
+  drawCanvas.addEventListener('touchstart',e=>{
+    e.preventDefault();
+    lastX=e.touches[0].clientX; lastY=e.touches[0].clientY;
+  },{passive:false});
+  drawCanvas.addEventListener('touchmove',e=>{
+    e.preventDefault();
+    drawLine(lastX,lastY,e.touches[0].clientX,e.touches[0].clientY);
+    lastX=e.touches[0].clientX; lastY=e.touches[0].clientY;
+  },{passive:false});
+  drawCanvas.addEventListener('touchend',()=>{lastX=lastY=null});
+}
+
+startCamera();
+</script>
+</body>
+</html>

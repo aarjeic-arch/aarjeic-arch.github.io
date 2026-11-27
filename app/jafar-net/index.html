@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="theme-color" content="#05070c" />
+<title>جفر-نت — المحرك الدلالي | Jafar-Net</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;800&family=Amiri:wght@400;700&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --gold:#f5b942; --gold-soft:#ffe9b0; --ink:#05070c; --panel:rgba(12,17,28,.72);
+    --line:rgba(245,185,66,.28); --text:#e9eef7; --muted:#8a93a6; --emerald:#34d399;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;overflow:hidden;background:var(--ink);color:var(--text);
+    font-family:'Cairo',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+  #bg{position:fixed;inset:0;z-index:0;display:block}
+  .wrap{position:relative;z-index:2;height:100%;display:flex;flex-direction:column;
+    padding:clamp(14px,3vw,34px);gap:14px;pointer-events:none}
+  .wrap>*{pointer-events:auto}
+  header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  .brand{display:flex;align-items:center;gap:12px}
+  .mark{width:46px;height:46px;border-radius:13px;display:grid;place-items:center;
+    background:radial-gradient(circle at 30% 25%,rgba(245,185,66,.35),rgba(245,185,66,.05));
+    border:1px solid var(--line);font-family:'Amiri',serif;font-weight:700;font-size:26px;color:var(--gold);
+    text-shadow:0 0 18px rgba(245,185,66,.6)}
+  h1{font-size:clamp(18px,2.4vw,26px);font-weight:800;letter-spacing:.3px}
+  h1 small{display:block;font-size:12px;color:var(--gold);font-weight:600;font-family:'Amiri',serif;letter-spacing:1px}
+  .pill{font-size:11px;color:var(--gold-soft);border:1px solid var(--line);
+    background:rgba(245,185,66,.07);padding:5px 11px;border-radius:999px}
+  .stage{flex:1;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:14px;min-height:0}
+  @media (max-width:860px){.stage{grid-template-columns:1fr;overflow:auto}}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:18px;
+    padding:clamp(14px,2vw,22px);backdrop-filter:blur(14px);box-shadow:0 20px 60px rgba(0,0,0,.45)}
+  .card h2{font-size:13px;color:var(--gold);font-weight:600;margin-bottom:12px;
+    display:flex;align-items:center;gap:7px;letter-spacing:.5px}
+  label{font-size:12px;color:var(--muted);display:block;margin:10px 0 5px}
+  input[type=text]{width:100%;background:rgba(0,0,0,.4);border:1px solid rgba(255,255,255,.1);
+    border-radius:12px;padding:13px 14px;color:#fff;font-size:20px;font-family:'Amiri',serif;outline:none;
+    transition:border-color .15s}
+  input[type=text]:focus{border-color:var(--gold)}
+  .big{font-size:40px;font-weight:800;color:var(--gold);line-height:1;font-family:'Cairo'}
+  .big small{font-size:13px;color:var(--muted);font-weight:400;margin-inline-start:6px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+  .stat{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);
+    border-radius:12px;padding:11px 13px}
+  .stat .k{font-size:11px;color:var(--muted)}
+  .stat .v{font-size:20px;font-weight:700;color:var(--gold-soft);font-variant-numeric:tabular-nums}
+  .breakdown{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+  .glyph{min-width:44px;text-align:center;border:1px solid var(--line);border-radius:10px;
+    padding:7px 6px;background:rgba(245,185,66,.05)}
+  .glyph b{display:block;font-family:'Amiri',serif;font-size:24px;color:#fff}
+  .glyph span{font-size:12px;color:var(--gold);font-variant-numeric:tabular-nums}
+  .reso{margin-top:6px}
+  .bar{height:10px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:8px}
+  .bar>i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--emerald));width:0;
+    transition:width .5s ease}
+  .verdict{margin-top:10px;font-size:14px;line-height:1.7;color:#dfe6f2}
+  .verdict b{color:var(--gold)}
+  .foot{font-size:11px;color:var(--muted);margin-top:14px;line-height:1.6}
+  .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  .btn{font-size:12px;color:var(--gold-soft);border:1px solid var(--line);background:rgba(245,185,66,.07);
+    padding:8px 12px;border-radius:10px;cursor:pointer;font-family:inherit}
+  .btn:hover{background:rgba(245,185,66,.16)}
+  .hideui .wrap{opacity:0;pointer-events:none}
+  #ui-toggle{position:fixed;z-index:5;bottom:16px;inset-inline-start:16px;}
+</style>
+</head>
+<body>
+<canvas id="bg"></canvas>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <div class="mark">ج</div>
+      <h1>جفر-نت — المحرك الدلالي<small>JAFAR-NET · SEMANTIC ENGINE · SAH 5/7</small></h1>
+    </div>
+    <div class="pill">محرك جُمّل حتمي — يعمل في المتصفح بالكامل</div>
+  </header>
+
+  <div class="stage">
+    <section class="card">
+      <h2>◆ الوزن الجُمّلي (الأبجد)</h2>
+      <label>الكلمة أو العبارة</label>
+      <input id="w1" type="text" value="نور" autocomplete="off" spellcheck="false" />
+      <div style="margin-top:14px" class="big"><span id="v1">0</span><small>قيمة الأبجد</small></div>
+      <div class="grid2">
+        <div class="stat"><div class="k">المُجرّد (بلا تشكيل)</div><div class="v" id="norm1" style="font-family:'Amiri';font-size:22px">—</div></div>
+        <div class="stat"><div class="k">عدد الحروف المحسوبة</div><div class="v" id="cnt1">0</div></div>
+        <div class="stat"><div class="k">صدى 57 (الباقي)</div><div class="v" id="r57">0</div></div>
+        <div class="stat"><div class="k">توقيع 5 / 7 (SAH)</div><div class="v" id="sah">—</div></div>
+      </div>
+      <div class="breakdown" id="bd1"></div>
+      <div class="btns">
+        <button class="btn" data-ex="الله">الله</button>
+        <button class="btn" data-ex="محمد">محمد</button>
+        <button class="btn" data-ex="عقل">عقل</button>
+        <button class="btn" data-ex="نوما">نوما</button>
+        <button class="btn" data-ex="الحق">الحق</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>◆ الرنين الدلالي بين مفهومَين</h2>
+      <label>المفهوم الأول</label>
+      <input id="a" type="text" value="العلم" autocomplete="off" spellcheck="false" />
+      <label>المفهوم الثاني</label>
+      <input id="b" type="text" value="النور" autocomplete="off" spellcheck="false" />
+      <div class="grid2" style="margin-top:12px">
+        <div class="stat"><div class="k">الأول</div><div class="v" id="va">0</div></div>
+        <div class="stat"><div class="k">الثاني</div><div class="v" id="vb">0</div></div>
+      </div>
+      <div class="reso">
+        <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--muted)">
+          <span>قوة الرنين</span><span id="rpct">0%</span>
+        </div>
+        <div class="bar"><i id="rbar"></i></div>
+      </div>
+      <div class="verdict" id="verdict">—</div>
+      <div class="foot">
+        المنهج: يُجرَّد النص من التشكيل وتُطوى همزات الوصل/الكرسي، ثم يُجمع وزن كل حرف وفق ترتيب الأبجد المشرقي
+        (ا=1 … غ=1000). الرنين حتميّ: تطابق الوزن = رنين تام؛ وإلا فالفارق والجذر المشترك والصدى 57 و منطق 5/7
+        تحدّد درجة القرب. لا يوجد نموذج لغوي ولا إنترنت — كل الحساب على جهازك.
+      </div>
+    </section>
+  </div>
+</div>
+<button id="ui-toggle" class="btn">إخفاء الواجهة (H)</button>
+
+<script>
+// ===== Abjad core — ported verbatim from jafarnet/calculator.py =====
+const ABJAD = {
+  "ء":1,"ا":1,"أ":1,"إ":1,"آ":1,"ب":2,"ج":3,"د":4,"ه":5,"ة":5,
+  "و":6,"ز":7,"ح":8,"ط":9,"ي":10,"ى":10,"ك":20,"ل":30,"م":40,
+  "ن":50,"س":60,"ع":70,"ف":80,"ص":90,"ق":100,"ر":200,"ش":300,
+  "ت":400,"ث":500,"خ":600,"ذ":700,"ض":800,"ظ":900,"غ":1000
+};
+const FOLD = {"ٱ":"ا","ؤ":"و","ئ":"ي"};
+const TASHKEEL = /[ؐ-ًؚ-ٰٟۖ-ۜ۟-۪ۨ-ۭـ]/g;
+function normalize(t){
+  if(!t) return "";
+  const stripped = t.replace(TASHKEEL,"");
+  let out=""; for(const ch of stripped) out += (FOLD[ch]||ch);
+  return out;
+}
+function breakdown(t){
+  const n = normalize(t); const r=[];
+  for(const ch of n) if(ABJAD[ch]!=null) r.push([ch,ABJAD[ch]]);
+  return r;
+}
+function calc(t){ return breakdown(t).reduce((s,[,v])=>s+v,0); }
+function gcd(a,b){a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b];}return a;}
+
+// ===== Single-word panel =====
+const w1=document.getElementById('w1');
+function renderSingle(){
+  const t=w1.value;
+  const bd=breakdown(t); const total=bd.reduce((s,[,v])=>s+v,0);
+  document.getElementById('v1').textContent=total.toLocaleString('ar-EG');
+  document.getElementById('norm1').textContent=normalize(t)||'—';
+  document.getElementById('cnt1').textContent=bd.length;
+  document.getElementById('r57').textContent=(total%57);
+  const m5=total%5, m7=total%7;
+  const balanced=(m5===0||m7===0);
+  document.getElementById('sah').textContent=m5+' / '+m7+(balanced?' ✓':'');
+  document.getElementById('sah').style.color = balanced ? 'var(--emerald)':'var(--gold-soft)';
+  const host=document.getElementById('bd1'); host.innerHTML='';
+  for(const [ch,v] of bd){ const d=document.createElement('div'); d.className='glyph';
+    d.innerHTML='<b>'+ch+'</b><span>'+v+'</span>'; host.appendChild(d); }
+  nodes = bd.map(([ch,v])=>({ch,v})); seedNodes();
+}
+w1.addEventListener('input',renderSingle);
+document.querySelectorAll('.btn[data-ex]').forEach(b=>b.addEventListener('click',()=>{w1.value=b.dataset.ex;renderSingle();}));
+
+// ===== Resonance panel =====
+const A=document.getElementById('a'), B=document.getElementById('b');
+function renderReso(){
+  const va=calc(A.value), vb=calc(B.value);
+  document.getElementById('va').textContent=va.toLocaleString('ar-EG');
+  document.getElementById('vb').textContent=vb.toLocaleString('ar-EG');
+  const hi=Math.max(va,vb)||1, lo=Math.min(va,vb);
+  const ratio = lo/hi;
+  const g = gcd(va,vb);
+  const delta=Math.abs(va-vb);
+  const pct=Math.round(ratio*100);
+  document.getElementById('rpct').textContent=pct+'%';
+  document.getElementById('rbar').style.width=pct+'%';
+  let v;
+  if(va===vb && va>0){ v='<b>رنين تامّ.</b> المفهومان متساويان في الوزن الجُمّلي ('+va+') — تطابق دلاليّ حتميّ.'; }
+  else {
+    const bridge = Math.round((va+vb)/2);
+    v='الفارق <b>'+delta+'</b>، الجذر المشترك الأكبر <b>'+g+'</b>، ونقطة الجَسْر (المنتصف) عند الوزن <b>'+bridge+'</b>. '
+     + (g>1 ? 'يجمعهما عامل مشترك — رابط بنيويّ قائم.' : 'لا عامل مشترك أكبر من 1 — الرابط عبر الجَسْر العدديّ فقط.')
+     + ' صدى 57: <b>'+(va%57)+'</b> ↔ <b>'+(vb%57)+'</b>'+((va%57)===(vb%57)?' (متجاوبان على 57 ✓)':'')+'.';
+  }
+  document.getElementById('verdict').innerHTML=v;
+}
+A.addEventListener('input',renderReso); B.addEventListener('input',renderReso);
+
+// ===== Background: letters as a living gematria graph =====
+const cv=document.getElementById('bg'), cx=cv.getContext('2d');
+let W,H,nodes=[];
+function resize(){W=cv.width=innerWidth*devicePixelRatio;H=cv.height=innerHeight*devicePixelRatio;cv.style.width=innerWidth+'px';cv.style.height=innerHeight+'px';}
+addEventListener('resize',resize);resize();
+function seedNodes(){
+  nodes.forEach((n,i)=>{ n.ang=(i/Math.max(nodes.length,1))*Math.PI*2; n.r=10+Math.min(26,Math.sqrt(n.v)*1.1); });
+}
+let t=0;
+function loop(){
+  t+=0.005; cx.clearRect(0,0,W,H);
+  const cxp=W*0.62, cyp=H*0.5, R=Math.min(W,H)*0.30;
+  const g=cx.createRadialGradient(cxp,cyp,0,cxp,cyp,R*1.6);
+  g.addColorStop(0,'rgba(245,185,66,.10)');g.addColorStop(1,'rgba(245,185,66,0)');
+  cx.fillStyle=g;cx.fillRect(0,0,W,H);
+  cx.lineWidth=devicePixelRatio;
+  for(let i=0;i<nodes.length;i++){const n=nodes[i];
+    const a=n.ang+t*(0.3+n.v/2000); n.px=cxp+Math.cos(a)*R*(0.55+ (i%3)*0.16); n.py=cyp+Math.sin(a*1.02)*R*(0.55+(i%3)*0.16);
+    const m=nodes[(i+1)%nodes.length];
+    if(m){const ma=m.ang+t*(0.3+m.v/2000);const mx=cxp+Math.cos(ma)*R*(0.55+((i+1)%3)*0.16),my=cyp+Math.sin(ma*1.02)*R*(0.55+((i+1)%3)*0.16);
+      cx.strokeStyle='rgba(245,185,66,.14)';cx.beginPath();cx.moveTo(n.px,n.py);cx.lineTo(mx,my);cx.stroke();}
+  }
+  for(const n of nodes){
+    cx.beginPath();cx.arc(n.px,n.py,n.r*devicePixelRatio,0,Math.PI*2);
+    const rg=cx.createRadialGradient(n.px,n.py,0,n.px,n.py,n.r*devicePixelRatio);
+    rg.addColorStop(0,'rgba(255,233,176,.95)');rg.addColorStop(1,'rgba(245,185,66,.12)');
+    cx.fillStyle=rg;cx.fill();
+    cx.fillStyle='#05070c';cx.font=(n.r*1.1*devicePixelRatio)+'px Amiri, serif';cx.textAlign='center';cx.textBaseline='middle';
+    cx.fillText(n.ch,n.px,n.py);
+  }
+  requestAnimationFrame(loop);
+}
+loop();
+
+// ===== hide-UI toggle (user preference) =====
+const toggle=document.getElementById('ui-toggle');
+function toggleUI(){document.body.classList.toggle('hideui');
+  toggle.textContent=document.body.classList.contains('hideui')?'إظهار الواجهة (H)':'إخفاء الواجهة (H)';}
+toggle.addEventListener('click',toggleUI);
+addEventListener('keydown',e=>{if(e.key==='h'||e.key==='H')toggleUI();});
+
+renderSingle();renderReso();
+</script>
+</body>
+</html>

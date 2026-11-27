@@ -1,0 +1,14 @@
+{
+  "name": "NOUMA Swarm OS",
+  "short_name": "Swarm OS",
+  "description": "Personal Swarm OS — Amsterdam node. Offline-capable static build.",
+  "start_url": "/",
+  "display": "standalone",
+  "dir": "rtl",
+  "lang": "ar",
+  "theme_color": "#050510",
+  "background_color": "#050510",
+  "icons": [
+    { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

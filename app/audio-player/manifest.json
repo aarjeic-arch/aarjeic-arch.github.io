@@ -1,0 +1,18 @@
+{
+  "name": "Nouma 3D Audio Player",
+  "short_name": "Nouma",
+  "description": "A fully 3D interactive, offline audio visualizer and player.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#03050a",
+  "theme_color": "#03050a",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj48cmVjdCB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgcng9IjExMiIgZmlsbD0iIzAzMDcwZiIvPjxwb2x5Z29uIHBvaW50cz0iMjU2LDY0IDQyOCwxNjAgNDI4LDM1MiAyNTYsNDQ4IDg0LDM1MiA4NCwxNjAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzAwZjBmZiIgc3Ryb2tlLXdpZHRoPSIxOCIvPjxwb2x5Z29uIHBvaW50cz0iMjU2LDEyOCAzNjgsMTkyIDM2OCwzMjAgMjU2LDM4NCAxNDQsMzIwIDE0NCwxOTIiIGZpbGw9IiMwMGYwZmYiIGZpbGwtb3BhY2l0eT0iMC4yIiBzdHJva2U9IiM3MDAwZmYiIHN0cm9rZS13aWR0aD0iMTIiLz48Y2lyY2xlIGN4PSIyNTYiIGN5PSIyNTYiIHI9IjQ4IiBmaWxsPSIjMDBmMGZmIi8+PC9zdmc+",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

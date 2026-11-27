@@ -1,0 +1,37 @@
+/* ===== تعريب حكايات الترام — طبقة الخطوط والاتجاه العربية ===== */
+
+/* نطاق الحروف العربية */
+/* U+0600-06FF أساسي، U+0750-077F تكميلي، U+08A0-08FF ممتد، U+FB50-FDFF/FE70-FEFF أشكال العرض */
+
+/* خط Cairo العربي بثلاثة أوزان */
+@font-face{font-family:"Cairo";font-style:normal;font-weight:400;font-display:swap;
+  src:url(./fonts/cairo-400.woff2) format("woff2");
+  unicode-range:U+0600-06FF,U+0750-077F,U+0870-089F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF,U+200C-200F;}
+@font-face{font-family:"Cairo";font-style:normal;font-weight:600;font-display:swap;
+  src:url(./fonts/cairo-600.woff2) format("woff2");
+  unicode-range:U+0600-06FF,U+0750-077F,U+0870-089F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF,U+200C-200F;}
+@font-face{font-family:"Cairo";font-style:normal;font-weight:700;font-display:swap;
+  src:url(./fonts/cairo-700.woff2) format("woff2");
+  unicode-range:U+0600-06FF,U+0750-077F,U+0870-089F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF,U+200C-200F;}
+
+/* إسناد الحروف العربية إلى Cairo داخل اسم خط Urbanist نفسه،
+   بأوزان مطابقة، دون تعديل أي قائمة خطوط في الشيفرة.
+   اللاتيني يبقى على Urbanist الأصلي (لا يتقاطع نطاقه مع العربي). */
+@font-face{font-family:"Urbanist";font-weight:100 500;font-style:normal;font-display:swap;
+  src:url(./fonts/cairo-400.woff2) format("woff2");
+  unicode-range:U+0600-06FF,U+0750-077F,U+0870-089F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF;}
+@font-face{font-family:"Urbanist";font-weight:501 650;font-style:normal;font-display:swap;
+  src:url(./fonts/cairo-600.woff2) format("woff2");
+  unicode-range:U+0600-06FF,U+0750-077F,U+0870-089F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF;}
+@font-face{font-family:"Urbanist";font-weight:651 900;font-style:normal;font-display:swap;
+  src:url(./fonts/cairo-700.woff2) format("woff2");
+  unicode-range:U+0600-06FF,U+0750-077F,U+0870-089F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF;}
+
+/* الخط الافتراضي للمستند */
+:root{--default-font-family:"Cairo","Urbanist",Arial,sans-serif;}
+html,body{font-family:"Cairo","Urbanist",Arial,sans-serif;}
+
+/* الحروف العربية متّصلة: إلغاء تباعد الأحرف كي لا تتفكّك الكلمات */
+*{letter-spacing:normal !important;}
+
+body{text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;}

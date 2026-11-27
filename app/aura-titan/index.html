@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ar" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#000008" />
+  <title>AURA TITAN — Holographic Conductor</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Full-screen holographic canvas -->
+  <canvas id="stage"></canvas>
+
+  <!-- Round, minimal, semi-transparent HUD -->
+  <div id="hud" class="hud">
+    <!-- Top arc: movement + tempo -->
+    <div id="topInfo" class="arc top">
+      <span id="movementName" class="mv-name">DAWN</span>
+      <span class="dot">•</span>
+      <span id="bpm" class="bpm">72</span><span class="unit">BPM</span>
+    </div>
+
+    <!-- Bottom arc: harmony -->
+    <div id="bottomInfo" class="arc bottom">
+      <span class="lbl">HARMONY</span>
+      <span id="harmony" class="harmony">0%</span>
+    </div>
+
+    <!-- Left movement selector (4 symphonies) -->
+    <div id="movements" class="movements">
+      <button class="mv" data-mv="0" title="Dawn"></button>
+      <button class="mv" data-mv="1" title="Zenith"></button>
+      <button class="mv" data-mv="2" title="Eclipse"></button>
+      <button class="mv" data-mv="3" title="Aurora"></button>
+    </div>
+
+    <!-- Right controls -->
+    <div id="rightCtl" class="right-ctl">
+      <button id="hideBtn" class="icon-btn" title="إخفاء القوائم">◎</button>
+      <button id="muteBtn" class="icon-btn" title="كتم الصوت">♪</button>
+    </div>
+
+    <!-- Orange TITAN FLASH quick button (bottom) -->
+    <button id="flashBtn" class="flash-btn" title="TITAN FLASH">
+      <span class="flash-core"></span>
+    </button>
+
+    <!-- Cooldown ring for flash -->
+    <div id="cooldown" class="cooldown"></div>
+  </div>
+
+  <!-- Tap-to-begin overlay (unlocks audio + motion sensors on first gesture) -->
+  <div id="intro" class="intro">
+    <div class="intro-inner">
+      <div class="intro-title">AURA&nbsp;TITAN</div>
+      <div class="intro-sub">HOLOGRAPHIC CONDUCTOR</div>
+      <div class="intro-cta">المس لتبدأ القيادة</div>
+      <div class="intro-hint">أمِل معصمك لتقود الضوء · المس = انفجار · اضغط مطوّلاً = ثقب أسود</div>
+    </div>
+  </div>
+
+  <script src="aura.js"></script>
+</body>
+</html>

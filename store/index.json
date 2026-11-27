@@ -1,0 +1,1244 @@
+[
+  {
+    "file": "aether-type.abj",
+    "name": "إيثر تايب — لوحة المفاتيح البصرية",
+    "nameEn": "AetherType — Vision Keyboard",
+    "version": "1.0.0",
+    "sizeMB": 1.27,
+    "description": "لوحة مفاتيح بصرية ذكية تكتب في الهواء بتتبّع اليد عبر الكاميرا أو الفأرة واللمس أو لوحة المفاتيح — بزمن استجابة صفري.",
+    "descriptionEn": "An AI-powered zero-latency vision keyboard: type in the air via camera hand-tracking, mouse and touch, or a physical keyboard.",
+    "icon": "",
+    "capabilities": [
+      "opfs",
+      "ai"
+    ]
+  },
+  {
+    "file": "air-draw-studio.abj",
+    "name": "استوديو الرسم الهوائي",
+    "nameEn": "Air Draw Studio",
+    "version": "0.1.0",
+    "sizeMB": 0.01,
+    "description": "ارسم في الهواء بإصبعك عبر الكاميرا — تتبع اليد MediaPipe",
+    "descriptionEn": "Draw in mid-air with your finger via the camera — MediaPipe hand tracking",
+    "icon": "",
+    "capabilities": [
+      "opfs",
+      "ai"
+    ]
+  },
+  {
+    "file": "air-music-pad.abj",
+    "name": "الآلة الموسيقية الهوائية",
+    "nameEn": "Air Music Pad",
+    "version": "0.1.0",
+    "sizeMB": 0.01,
+    "description": "اعزف موسيقى إلكترونية بحركة اليد عبر الكاميرا",
+    "descriptionEn": "Play electronic music with hand gestures via the camera",
+    "icon": "",
+    "capabilities": [
+      "opfs",
+      "ai"
+    ]
+  },
+  {
+    "file": "al-kawn-al-waai.abj",
+    "name": "الكون الواعي",
+    "nameEn": "The Conscious Universe",
+    "version": "0.1.0",
+    "sizeMB": 0.02,
+    "description": "محاكاة كونية ثلاثية الأبعاد تفاعلية",
+    "descriptionEn": "Interactive 3D cosmic simulation",
+    "icon": "",
+    "capabilities": [
+      "opfs",
+      "ai"
+    ]
+  },
+  {
+    "file": "al-siraa.abj",
+    "name": "Al-Siraa",
+    "nameEn": "Al-Siraa",
+    "version": "1.0.0",
+    "sizeMB": 0.17,
+    "description": "",
+    "descriptionEn": "",
+    "icon": "",
+    "capabilities": [
+      "opfs",
+      "ai"
+    ]
+  },
+  {
+    "file": "atlas-mythica.abj",
+    "name": "أطلس ميثيكا",
+    "nameEn": "Atlas Mythica",
+    "version": "0.1.0",
+    "sizeMB": 11.68,
+    "description": "أطلس أسطوري تفاعلي ضخم",
+    "descriptionEn": "A vast interactive mythological atlas",
+    "icon": "",
+    "capabilities": [
+      "opfs",
+      "ai"
+    ]
+  },
+  {
+    "file": "aura-titan.abj",
+    "name": "Aura Titan",
+    "nameEn": "Aura Titan",
+    "version": "1.0.0",
+    "sizeMB": 0.01,
+    "description": "",
+    "descriptionEn": "",
+    "icon": "",
+    "capabilities": [
+      "opfs",
+      "ai"
+    ]
+  },
+  {
+    "file": "basmala-system.abj",
+    "name": "نظام البسملة",
+    "nameEn": "Basmala System",
+    "version": "0.1.0",
+    "sizeMB": 1.44,
+    "description": "نظام البسملة — تطبيق سطح مكتب متكامل",
+    "descriptionEn": "Basmala System — a complete desktop-style application",
+    "icon": "",
+    "capabilities": [
+      "opfs",
+      "ai"
+    ]
+  },
+  {
+    "file": "challenge-of-the-seven-kings.abj",
+    "name": "تحدي الملوك السبعة",
+    "nameEn": "Challenge of the Seven Kings",
+    "version": "1.0.0",
+    "sizeMB": 6.27,
+    "description": "لعبة ملحمية ثلاثية الأبعاد — تحدَّ الملوك السبعة",
+    "descriptionEn": "Epic 3D game — challenge the Seven Kings",
+    "icon": "",
+    "capabilities": [
+      "opfs",
+      "ai"
+    ],
+    "native": {
+      "android": {
+        "url": "https://github.com/aarjeic-arch/nuoma-native/releases/download/native-v1/challenge-seven-kings.apk",
+        "sizeMB": 9.27,
+        "kind": "apk"
+      }
+    }
+  },
+  {
+    "file": "cosmic-atom.abj",
+    "name": "Cosmic Atom",
+    "nameEn": "Cosmic Atom",
+    "version": "1.0.0",
+    "sizeMB": 0.16,
+    "description": "",
+    "descriptionEn": "",
+    "icon": "",
+    "capabilities": [
+      "true"
+    ]
+  },
+  {
+    "file": "cosmic-hourglass.abj",
+    "name": "ساعة الزمن الكوني 2031",
+    "nameEn": "Cosmic Hourglass 2031",
+    "version": "1.0.0",
+    "sizeMB": 1.67,
+    "description": "ساعة عدّ تنازلي ثلاثية الأبعاد تعرض الزمن الكوني حتى 2031 برمزية الساعة الرملية.",
+    "descriptionEn": "A 3D countdown clock showing cosmic time to 2031 via hourglass symbolism.",
+    "icon": "",
+    "capabilities": [
+      "opfs",
+      "ai"
+    ]
+  },
+  {
+    "file": "cosmic-orbit.abj",
+    "name": "مدار النور الكوني",
+    "nameEn": "Cosmic Orbit 5/7",
+    "version": "1.0.0",
+    "sizeMB": 10.16,
+    "description": "محاكاة طيران فضائي هولوغرافية 360° بمنطق 5/7.",
+    "descriptionEn": "A 360-degree holographic space-flight simulation with 5/7 logic.",
+    "icon": "",
+    "capabilities": [
+      "opfs",
+      "ai"
+    ]
+  },
+  {
+    "file": "diwan.abj",
+    "name": "Diwan Nouma",
+    "nameEn": "Diwan Nouma",
+    "version": "1.0.0",
+    "sizeMB": 0.77,
+    "description": "",
+    "descriptionEn": "",
+    "icon": "",
+    "capabilities": [
+      "opfs",
+      "ai"
+    ]
+  },
+  {
+    "file": "driving-simulator.abj",
+    "name": "محاكي القيادة الهولوغرامي",
+    "nameEn": "Nouma Holographic Driving Simulator",
+    "version": "1.0.0",
+    "sizeMB": 13.32,
+    "description": "محاكي واختبار قيادة ثلاثي الأبعاد هولوغرامي ذكي يعمل في المتصفح بفيزياء مركبة لحظية.",
+    "descriptionEn": "Smart 3D holographic driving simulator and test, running in the browser.",
+    "icon": "",
+    "capabilities": [
+      "opfs",
+      "ai"
+    ]
+  },
+  {
+    "file": "echoseed.abj",
+    "name": "EchoSeed The Quiet Below",
+    "nameEn": "EchoSeed The Quiet Below",
+    "version": "1.0.0",
+    "sizeMB": 0.46,
+    "description": "",
+    "descriptionEn": "",
+    "icon": "",
+    "capabilities": [
+      "true"
+    ]
+  },
+  {
+    "file": "execution-agent.abj",
+    "name": "وكيل التنفيذ على الجهاز",
+    "nameEn": "On-Device Execution Agent",
+    "version": "1.0.0",
+    "sizeMB": 0.23,
+    "description": "وكيل ذكاء اصطناعي ينفّذ أوامر اللغة الطبيعية على الجهاز بواجهة ثلاثية الأبعاد.",
+    "descriptionEn": "An on-device AI agent that executes natural-language commands with a 3D interface.",
+    "icon": "",
+    "capabilities": [
+      "opfs",
+      "ai"
+    ]
+  },
+  {
+    "file": "gemstone.abj",
+    "name": "Nouma Crystalline Resonance Lab",
+    "nameEn": "Nouma Crystalline Resonance Lab",
+    "version": "1.0.0",
+    "sizeMB": 0.42,
+    "description": "",
+    "descriptionEn": "",
+    "icon": "",
+    "capabilities": [
+      "true"
+    ]
+  },
+  {
+    "file": "gesture-cosmos.abj",
+    "name": "كون الإشارات",
+    "nameEn": "Gesture Cosmos",
+    "version": "0.1.0",
+    "sizeMB": 0.01,
+    "description": "تحكم بكون ثلاثي الأبعاد بإشارات يدك",
+    "descriptionEn": "Control a 3D cosmos with your hand gestures",
+    "icon": "",
+    "capabilities": [
+      "opfs",
+      "ai"
+    ]
+  },
+  {
+    "file": "grandmaster-x.abj",
+    "name": "GrandMaster X The Chess Intelligence",
+    "nameEn": "GrandMaster X The Chess Intelligence",
+    "version": "1.0.0",
+    "sizeMB": 0.49,
+    "description": "",
+    "descriptionEn": "",
+    "icon": "",
+    "capabilities": [
+      "true"
+    ]
+  },
+  {
+    "file": "holographic-qr-code.abj",
+    "name": "الـ QR الهولوغرافي",
+    "nameEn": "Holographic QR",
+    "version": "1.0.0",
+    "sizeMB": 1.58,
+    "description": "مولّد رموز QR هولوغرافية ثلاثية الأبعاد",
+    "descriptionEn": "3D holographic QR generator",
+    "icon": "",
+    "capabilities": [
+      "opfs",
+      "ai"
+    ]
+  },
+  {
+    "file": "holopong-3d.abj",
+    "name": "هولو بونغ ثلاثي الأبعاد",
+    "nameEn": "HoloPong 3D",
+    "version": "1.0.0",
+    "sizeMB": 14.23,
+    "description": "لعبة تنس طاولة هولوغرامية ثلاثية الأبعاد بتتبّع اليد وخصمٍ ذكيّ بثلاثة مستويات.",
+    "descriptionEn": "A holographic 3D table-tennis game with hand tracking and a 3-level AI opponent.",
+    "icon": "",
+    "capabilities": [
+      "opfs",
+      "ai"
+    ]
+  },
+  {
+    "file": "hosn-arabios.abj",
+    "name": "حصن 123 — أرابيOS",
+    "nameEn": "Hosn 123 — ArabiOS",
+    "version": "0.1.0",
+    "sizeMB": 0.02,
+    "description": "نظام تشغيل عربي سيادي داخل صفحة واحدة",
+    "descriptionEn": "A sovereign Arabic operating system inside a single page",
+    "icon": "",
+    "capabilities": [
+      "opfs",
+      "ai"
+    ]
+  },
+  {
+    "file": "jafar-net.abj",
+    "name": "جفر-نت — المحرك الدلالي",
+    "nameEn": "Jafar-Net — Semantic AI Engine",
+    "version": "1.0.0",
+    "sizeMB": 0.01,
+    "description": "محرك ذكاء اصطناعي دلالي يحلّل النصوص العربية ويربط المعاني في شبكة معرفية حية مستلهمة من علم الجفر.",
+    "descriptionEn": "An on-device semantic AI engine that analyses Arabic text and links meanings in a living knowledge graph.",
+    "icon": "",
+    "capabilities": [
+      "opfs",
+      "ai"
+    ]
+  },
+  {
+    "file": "majlis-landing.abj",
+    "name": "المجلَّس",
+    "nameEn": "Al-Majlis",
+    "version": "1.0.0",
+    "sizeMB": 1.21,
+    "description": "صفحة هبوط فاخرة بتصميم عربي أصيل",
+    "descriptionEn": "Luxury Arabic landing page",
+    "icon": "",
+    "capabilities": [
+      "opfs",
+      "ai"
+    ]
+  },
+  {
+    "file": "matla-al-fajr.abj",
+    "name": "مطلع الفجر",
+    "nameEn": "Matla Al-Fajr",
+    "version": "0.1.0",
+    "sizeMB": 0.02,
+    "description": "مرصد فلكي تفاعلي — السماء والنجوم بالعربية",
+    "descriptionEn": "Interactive observatory — the sky and stars in Arabic",
+    "icon": "",
+    "capabilities": [
+      "opfs",
+      "ai"
+    ]
+  },
+  {
+    "file": "matrix-vision.abj",
+    "name": "المصفوفة",
+    "nameEn": "The Sacred Matrix",
+    "version": "1.0.0",
+    "sizeMB": 16.8,
+    "description": "مصفوفة الحساب الهندسي النانوي لترددات المادة وتناغم الألوان والأصوات في شبكة ثلاثية الأبعاد.",
+    "descriptionEn": "A nano geometric-computation matrix for material frequencies and the harmony of colors and sounds.",
+    "icon": "",
+    "capabilities": [
+      "opfs",
+      "ai"
+    ]
+  },
+  {
+    "file": "mihakk.abj",
+    "name": "Mihakk al-Huruf The Jafr Archive",
+    "nameEn": "Mihakk al-Huruf The Jafr Archive",
+    "version": "1.0.0",
+    "sizeMB": 0.48,
+    "description": "",
+    "descriptionEn": "",
+    "icon": "",
+    "capabilities": [
+      "true"
+    ]
+  },
+  {
+    "file": "moon-race.abj",
+    "name": "Moon Race",
+    "nameEn": "Moon Race",
+    "version": "1.0.0",
+    "sizeMB": 14.18,
+    "description": "",
+    "descriptionEn": "",
+    "icon": "",
+    "capabilities": [
+      "opfs",
+      "ai"
+    ]
+  },
+  {
+    "file": "nano-galaxy.abj",
+    "name": "Nano Galaxy",
+    "nameEn": "Nano Galaxy",
+    "version": "1.0.0",
+    "sizeMB": 1.06,
+    "description": "رحلة كونية تفاعلية بين المجرات",
+    "descriptionEn": "Interactive cosmic journey",
+    "icon": "",
+    "capabilities": [
+      "opfs",
+      "ai"
+    ]
+  },
+  {
+    "file": "nano-neural-hive-ar.abj",
+    "name": "الذاكرة العصبية النانوية — النحلة",
+    "nameEn": "Nano Neural Hive",
+    "version": "1.0.0",
+    "sizeMB": 0.45,
+    "description": "نحلة نانوية تبني ذاكرة عصبية سداسية حيّة مع مجلدات وملفات بلورية.",
+    "descriptionEn": "A nano bee builds a living hexagonal neural memory with crystalline folders and files.",
+    "icon": "",
+    "capabilities": [
+      "opfs",
+      "ai"
+    ]
+  },
+  {
+    "file": "nano-neural-web-ar.abj",
+    "name": "الذاكرة العصبية النانوية — النملة",
+    "nameEn": "Nano Neural Web",
+    "version": "1.0.0",
+    "sizeMB": 0.43,
+    "description": "بيئة ثلاثية الأبعاد تبني فيها نملة نانوية شبكة عصبية تمثّل مجلدات وملفات بلورية.",
+    "descriptionEn": "A 3D space where a nano ant builds a neural web of crystalline folders and files.",
+    "icon": "",
+    "capabilities": [
+      "opfs",
+      "ai"
+    ]
+  },
+  {
+    "file": "nano-spider-neural-web.abj",
+    "name": "الشبكة العصبية العنكبوتية",
+    "nameEn": "Nano Spider Neural Web",
+    "version": "1.0.0",
+    "sizeMB": 1.28,
+    "description": "بيئة فضائية ثلاثية الأبعاد يبني فيها عنكبوت نانوي شبكة ذاكرة عصبية.",
+    "descriptionEn": "A 3D space where a nano spider weaves a neural memory web.",
+    "icon": "",
+    "capabilities": [
+      "opfs",
+      "ai"
+    ]
+  },
+  {
+    "file": "neural-hive-memory.abj",
+    "name": "خلية الذاكرة العصبية",
+    "nameEn": "Neural Hive Memory",
+    "version": "1.0.0",
+    "sizeMB": 1.26,
+    "description": "نحلة نانوية تبني خلية ذاكرة عصبية سداسية حيّة في الفضاء ثلاثي الأبعاد.",
+    "descriptionEn": "A nano bee builds a living hexagonal neural memory hive in 3D.",
+    "icon": "",
+    "capabilities": [
+      "opfs",
+      "ai"
+    ]
+  },
+  {
+    "file": "nexus-mind.abj",
+    "name": "عقل النيكسس",
+    "nameEn": "Nexus Mind",
+    "version": "0.1.0",
+    "sizeMB": 0.02,
+    "description": "خريطة معرفة ثلاثية الأبعاد تفاعلية",
+    "descriptionEn": "Interactive 3D knowledge map",
+    "icon": "",
+    "capabilities": [
+      "opfs",
+      "ai"
+    ]
+  },
+  {
+    "file": "noorshield-quantum.abj",
+    "name": "نور شيلد الكمومي 2075",
+    "nameEn": "NoorShield Quantum 2075",
+    "version": "0.1.0",
+    "sizeMB": 0.01,
+    "description": "درع كمومي تفاعلي ثلاثي الأبعاد",
+    "descriptionEn": "Interactive 3D quantum shield",
+    "icon": "",
+    "capabilities": [
+      "opfs",
+      "ai"
+    ]
+  },
+  {
+    "file": "nouma-3d-audio-player.abj",
+    "name": "Nouma 3D Audio",
+    "nameEn": "Nouma 3D Audio",
+    "version": "1.0.0",
+    "sizeMB": 0.39,
+    "description": "مشغّل صوت ثلاثي الأبعاد غامر",
+    "descriptionEn": "Immersive 3D audio player",
+    "icon": "",
+    "capabilities": [
+      "opfs",
+      "ai"
+    ],
+    "native": {
+      "android": {
+        "url": "https://github.com/aarjeic-arch/nuoma-native/releases/download/native-v1/nouma-3d-audio.apk",
+        "sizeMB": 6.06,
+        "kind": "apk"
+      }
+    }
+  },
+  {
+    "file": "nouma-ai.abj",
+    "name": "Nouma AI",
+    "nameEn": "Nouma AI",
+    "version": "1.0.0",
+    "sizeMB": 0.56,
+    "description": "مساعد ذكي يعمل دون اتصال بالكامل",
+    "descriptionEn": "Fully offline AI assistant",
+    "icon": "",
+    "capabilities": [
+      "opfs",
+      "ai"
+    ]
+  },
+  {
+    "file": "nouma-arena.abj",
+    "name": "ساحة نوما",
+    "nameEn": "NOUMA Arena",
+    "version": "1.0.0",
+    "sizeMB": 16.69,
+    "description": "ثلاث بيئات تفاعلية ثلاثية الأبعاد بالتحكم باليد عبر كاميرا الجهاز في واجهة واحدة.",
+    "descriptionEn": "Three hand-tracked 3D environments via the device camera in one app.",
+    "icon": "",
+    "capabilities": [
+      "opfs",
+      "ai"
+    ]
+  },
+  {
+    "file": "nouma-bowling.abj",
+    "name": "بولينغ نوما الهولوغرامي",
+    "nameEn": "Nouma Holographic Bowling 3D",
+    "version": "1.0.0",
+    "sizeMB": 13.08,
+    "description": "لعبة بولينغ ثلاثية الأبعاد بتتبّع اليد عبر الكاميرا بمنطق 5/7.",
+    "descriptionEn": "A 3D holographic bowling game with camera hand-tracking and 5/7 logic.",
+    "icon": "",
+    "capabilities": [
+      "opfs",
+      "ai"
+    ]
+  },
+  {
+    "file": "nouma-boxing.abj",
+    "name": "نوما بوكسينغ",
+    "nameEn": "Nouma Boxing",
+    "version": "1.0.0",
+    "sizeMB": 0.25,
+    "description": "محاكي تدريب ملاكمة هولوغرامي بتتبّع اليدين عبر الكاميرا بفيزياء واقعية.",
+    "descriptionEn": "A holographic boxing-training simulator with camera hand-tracking and real physics.",
+    "icon": "",
+    "capabilities": [
+      "opfs",
+      "ai"
+    ]
+  },
+  {
+    "file": "nouma-core.abj",
+    "name": "Nuoma Core",
+    "nameEn": "Nuoma Core",
+    "version": "1.0.0",
+    "sizeMB": 0.31,
+    "description": "النواة العربية للذكاء الاصطناعي المحلي",
+    "descriptionEn": "Arabic-first local AI core",
+    "icon": "",
+    "capabilities": [
+      "opfs",
+      "ai"
+    ]
+  },
+  {
+    "file": "nouma-cosmic-ai-assistant.abj",
+    "name": "نوما المساعد الكوني",
+    "nameEn": "Cosmic AI Assistant",
+    "version": "1.0.0",
+    "sizeMB": 0.57,
+    "description": "مساعد كوني ثلاثي الأبعاد تفاعلي",
+    "descriptionEn": "Interactive 3D cosmic assistant",
+    "icon": "",
+    "capabilities": [
+      "opfs",
+      "ai"
+    ]
+  },
+  {
+    "file": "nouma-cosmic-neural-web.abj",
+    "name": "الشبكة العصبية الكونية",
+    "nameEn": "Numa: Cosmic Neural Web",
+    "version": "1.0.0",
+    "sizeMB": 0.42,
+    "description": "عنكبوت نانوي ينسج شبكة ذاكرة عصبية ثلاثية الأبعاد والعُقد تخزّن ملفاتك محليًّا — منطق نوما 5/7.",
+    "descriptionEn": "A nano spider weaves a 3D neural memory web; nodes store your files locally — Numa Logic (SAH).",
+    "icon": "",
+    "capabilities": [
+      "opfs",
+      "ai"
+    ]
+  },
+  {
+    "file": "nouma-language-universe.abj",
+    "name": "نوما — عالم اللغات الهولوغرامي",
+    "nameEn": "NOUMA Language Universe",
+    "version": "1.0.0",
+    "sizeMB": 0.27,
+    "description": "تعلّم ثلاث لغات بالتجوّل في عوالم ثلاثية الأبعاد بإيماءات اليد.",
+    "descriptionEn": "Learn three languages by roaming 3D worlds with hand gestures.",
+    "icon": "",
+    "capabilities": [
+      "opfs",
+      "ai"
+    ]
+  },
+  {
+    "file": "nouma-launcher.abj",
+    "name": "Nuoma Launcher",
+    "nameEn": "Nuoma Launcher",
+    "version": "1.0.0",
+    "sizeMB": 15.33,
+    "description": "مشغّل نوما لسطح المكتب — كرة تطبيقات تفاعلية",
+    "descriptionEn": "Desktop launcher with app sphere",
+    "icon": "",
+    "capabilities": [
+      "opfs",
+      "ai"
+    ],
+    "native": {
+      "android": {
+        "url": "https://github.com/aarjeic-arch/nuoma-native/releases/download/native-v1/nouma-launcher.apk",
+        "sizeMB": 17.79,
+        "kind": "apk"
+      }
+    }
+  },
+  {
+    "file": "nouma-os-3d.abj",
+    "name": "نوما OS ثلاثي الأبعاد",
+    "nameEn": "Nouma 3D Spatial OS",
+    "version": "1.0.0",
+    "sizeMB": 1.89,
+    "description": "نظام تشغيل مستقل ثلاثي الأبعاد يوفر مساحة عمل فراغية تتيح تدوير الملفات كأجرام سماوية.",
+    "descriptionEn": "A standalone 3D operating system with a spatial workspace where files orbit like celestial bodies.",
+    "icon": "",
+    "capabilities": [
+      "opfs",
+      "ai"
+    ]
+  },
+  {
+    "file": "nouma-swarm-os.abj",
+    "name": "Nuoma Swarm OS",
+    "nameEn": "Nuoma Swarm OS",
+    "version": "1.0.0",
+    "sizeMB": 0.24,
+    "description": "نظام تشغيل السرب الذكي",
+    "descriptionEn": "Intelligent swarm operating system",
+    "icon": "",
+    "capabilities": [
+      "opfs",
+      "ai"
+    ]
+  },
+  {
+    "file": "nouma-swarm.abj",
+    "name": "NOUMA Swarm",
+    "nameEn": "NOUMA Swarm",
+    "version": "1.0.0",
+    "sizeMB": 0.06,
+    "description": "سرب وكلاء ذكاء اصطناعي مستقل",
+    "descriptionEn": "Autonomous AI agent swarm",
+    "icon": "",
+    "capabilities": [
+      "opfs",
+      "ai"
+    ]
+  },
+  {
+    "file": "numa-app.abj",
+    "name": "NUMA Sacred Texts",
+    "nameEn": "NUMA Sacred Texts",
+    "version": "1.0.0",
+    "sizeMB": 0.59,
+    "description": "مكتبة النصوص المقدسة بتجربة قراءة غامرة",
+    "descriptionEn": "Immersive sacred texts library",
+    "icon": "",
+    "capabilities": [
+      "opfs",
+      "ai"
+    ],
+    "native": {
+      "android": {
+        "url": "https://github.com/aarjeic-arch/nuoma-native/releases/download/native-v1/sacred-texts-matrix.apk",
+        "sizeMB": 0.62,
+        "kind": "apk"
+      }
+    }
+  },
+  {
+    "file": "numa-dna-neural-memory.abj",
+    "name": "ذاكرة نوما الجينية العصبية",
+    "nameEn": "Numa DNA Neural Memory",
+    "version": "1.0.0",
+    "sizeMB": 0.44,
+    "description": "مصفوفة ذاكرة تفاعلية ثلاثية الأبعاد تجمع الحمض النووي والشبكة العصبية.",
+    "descriptionEn": "An interactive 3D memory matrix fusing DNA and a neural network.",
+    "icon": "",
+    "capabilities": [
+      "opfs",
+      "ai"
+    ]
+  },
+  {
+    "file": "numa-nano-defense.abj",
+    "name": "نوما نانو ديفنس",
+    "nameEn": "Nuoma Nano Defense",
+    "version": "1.0.0",
+    "sizeMB": 0.24,
+    "description": "مصيدة هجمات سيبرانية مع كرة أرضية ثلاثية الأبعاد حية",
+    "descriptionEn": "Cyber-attack honeypot with a live 3D globe",
+    "icon": "",
+    "capabilities": [
+      "opfs",
+      "ai"
+    ]
+  },
+  {
+    "file": "numa-vault.abj",
+    "name": "قلعة الجواهر",
+    "nameEn": "Jewel Fortress",
+    "version": "0.1.0",
+    "sizeMB": 0.02,
+    "description": "خزنة ثلاثية الأبعاد فاخرة",
+    "descriptionEn": "A luxurious 3D vault",
+    "icon": "",
+    "capabilities": [
+      "opfs",
+      "ai"
+    ]
+  },
+  {
+    "file": "nuoma-ai.abj",
+    "name": "Nuoma AI",
+    "nameEn": "Nuoma.AI",
+    "version": "0.1.0",
+    "sizeMB": 0.05,
+    "description": "واجهة نوما الذكية المصغّرة",
+    "descriptionEn": "Compact Nuoma AI interface",
+    "icon": "",
+    "capabilities": [
+      "ai",
+      "opfs"
+    ]
+  },
+  {
+    "file": "nuoma-notes.abj",
+    "name": "دفتر نوما",
+    "nameEn": "Nuoma Notes",
+    "version": "0.1.0",
+    "sizeMB": 0.01,
+    "description": "دفتر ملاحظات يعمل دون اتصال",
+    "descriptionEn": "Offline notes notebook",
+    "icon": "",
+    "capabilities": [
+      "opfs",
+      "ai",
+      "sync"
+    ]
+  },
+  {
+    "file": "planetary-billiards.abj",
+    "name": "Planetary Billiards",
+    "nameEn": "Planetary Billiards",
+    "version": "1.0.0",
+    "sizeMB": 16.88,
+    "description": "",
+    "descriptionEn": "",
+    "icon": "",
+    "capabilities": [
+      "true"
+    ]
+  },
+  {
+    "file": "qr-holographic.abj",
+    "name": "الهولوغرام العربي",
+    "nameEn": "Holographic ID",
+    "version": "1.0.0",
+    "sizeMB": 4.47,
+    "description": "هوية رقمية هولوغرافية تفاعلية",
+    "descriptionEn": "Interactive holographic identity",
+    "icon": "",
+    "capabilities": [
+      "opfs",
+      "ai"
+    ]
+  },
+  {
+    "file": "quran-sadaqa.abj",
+    "name": "Quran Sadaqa",
+    "nameEn": "Quran Sadaqa",
+    "version": "1.0.0",
+    "sizeMB": 0.41,
+    "description": "",
+    "descriptionEn": "",
+    "icon": "",
+    "capabilities": [
+      "true"
+    ]
+  },
+  {
+    "file": "sample-notes.abj",
+    "name": "sample-notes",
+    "nameEn": "Sample Notes",
+    "version": "0.1.0",
+    "sizeMB": 0.01,
+    "description": "عينة تجريبية لصيغة .abj",
+    "descriptionEn": "Sample .abj demo",
+    "icon": "",
+    "capabilities": [
+      "opfs"
+    ]
+  },
+  {
+    "file": "scriptbound.abj",
+    "name": "ScriptBound The Living Archive",
+    "nameEn": "ScriptBound The Living Archive",
+    "version": "1.0.0",
+    "sizeMB": 0.49,
+    "description": "",
+    "descriptionEn": "",
+    "icon": "",
+    "capabilities": [
+      "true"
+    ]
+  },
+  {
+    "file": "spatial-computing.abj",
+    "name": "الحوسبة المكانية",
+    "nameEn": "Spatial Computing",
+    "version": "1.0.0",
+    "sizeMB": 0.25,
+    "description": "وحدة تحكّم ثلاثية الأبعاد لطوبولوجيا الأجهزة واستشعار الشبكة",
+    "descriptionEn": "3D console for device topology & mesh sensing",
+    "icon": "",
+    "capabilities": [
+      "opfs",
+      "ai"
+    ]
+  },
+  {
+    "file": "spatial-desktop.abj",
+    "name": "سطح المكتب المكاني",
+    "nameEn": "Spatial Desktop",
+    "version": "1.0.0",
+    "sizeMB": 15.94,
+    "description": "سطح مكتب مكاني ثلاثي الأبعاد بتتبّع اليد",
+    "descriptionEn": "Hand-tracked 3D spatial desktop",
+    "icon": "",
+    "capabilities": [
+      "opfs",
+      "ai"
+    ]
+  },
+  {
+    "file": "splatzone.abj",
+    "name": "SPLATZONE",
+    "nameEn": "SPLATZONE",
+    "version": "1.0.0",
+    "sizeMB": 0.28,
+    "description": "",
+    "descriptionEn": "",
+    "icon": "",
+    "capabilities": [
+      "true"
+    ]
+  },
+  {
+    "file": "sultan-os.abj",
+    "name": "نظام السلطان",
+    "nameEn": "Sultan OS",
+    "version": "1.0.0",
+    "sizeMB": 0.5,
+    "description": "واجهة نظام تشغيل سيادي تفاعلي",
+    "descriptionEn": "Sovereign interactive OS interface",
+    "icon": "",
+    "capabilities": [
+      "opfs",
+      "ai"
+    ]
+  },
+  {
+    "file": "sultans-labyrinth.abj",
+    "name": "متاهة السلطان",
+    "nameEn": "Sultans' Labyrinth",
+    "version": "1.0.0",
+    "sizeMB": 0.5,
+    "description": "متاهة ألغاز ثلاثية الأبعاد",
+    "descriptionEn": "3D puzzle labyrinth",
+    "icon": "",
+    "capabilities": [
+      "opfs",
+      "ai"
+    ]
+  },
+  {
+    "file": "tramline-stories.abj",
+    "name": "Tramline Stories",
+    "nameEn": "Tramline Stories",
+    "version": "1.0.0",
+    "sizeMB": 18.3,
+    "description": "",
+    "descriptionEn": "",
+    "icon": "",
+    "capabilities": [
+      "true"
+    ]
+  },
+  {
+    "file": "trillion-ai-agent.abj",
+    "name": "Trillion AI Agent",
+    "nameEn": "Trillion AI Agent",
+    "version": "1.0.0",
+    "sizeMB": 0.67,
+    "description": "وكيل ذكاء اصطناعي للتحليل والمهام",
+    "descriptionEn": "AI agent for analysis and tasks",
+    "icon": "",
+    "capabilities": [
+      "opfs",
+      "ai"
+    ]
+  },
+  {
+    "file": "voxtopology.abj",
+    "name": "مستخرج البصمة الصوتية",
+    "nameEn": "VoxTopology — Voiceprint",
+    "version": "1.0.0",
+    "sizeMB": 0.64,
+    "description": "استخراج البصمة الصوتية الحيوية وتحليلها ثلاثي الأبعاد لحظياً — تضاريس صوتية بيومترية فريدة لكل صوت.",
+    "descriptionEn": "Extracts and analyses a biometric voiceprint in real-time 3D — a unique acoustic terrain per voice.",
+    "icon": "",
+    "capabilities": [
+      "opfs",
+      "ai"
+    ]
+  },
+  {
+    "file": "wingshot.abj",
+    "name": "WingShot The Hand-Tracked Arcade",
+    "nameEn": "WingShot The Hand-Tracked Arcade",
+    "version": "1.0.0",
+    "sizeMB": 14.46,
+    "description": "",
+    "descriptionEn": "",
+    "icon": "",
+    "capabilities": [
+      "true"
+    ]
+  },
+  {
+    "file": "native:golden-healing",
+    "name": "الشفاء الذهبي SAH5",
+    "nameEn": "Golden Healing SAH5",
+    "version": "1.0.0",
+    "sizeMB": 1.32,
+    "description": "تطبيق الشفاء بالترددات الذهبية — أندرويد",
+    "descriptionEn": "Golden frequency healing app — Android",
+    "icon": "",
+    "capabilities": [],
+    "native": {
+      "android": {
+        "url": "https://github.com/aarjeic-arch/nuoma-native/releases/download/native-v1/golden-healing-sah5.apk",
+        "sizeMB": 1.32,
+        "kind": "apk"
+      }
+    }
+  },
+  {
+    "file": "native:sarmad-music",
+    "name": "سرمد للموسيقى",
+    "nameEn": "SARMAD Music",
+    "version": "1.1",
+    "sizeMB": 843.19,
+    "description": "تطبيق سرمد الموسيقي الكامل — أندرويد",
+    "descriptionEn": "SARMAD full music app — Android",
+    "icon": "",
+    "capabilities": [],
+    "native": {
+      "android": {
+        "url": "https://github.com/aarjeic-arch/nuoma-native/releases/download/native-v1/sarmad-music.apk",
+        "sizeMB": 843.19,
+        "kind": "apk"
+      }
+    }
+  },
+  {
+    "file": "native:numa-eschaton",
+    "name": "نُوما إسكاتون",
+    "nameEn": "NUMA ESCHATON",
+    "version": "1.0.0",
+    "sizeMB": 0.48,
+    "description": "تجربة إسكاتون الكونية — أندرويد",
+    "descriptionEn": "NUMA ESCHATON cosmic experience — Android",
+    "icon": "",
+    "capabilities": [],
+    "native": {
+      "android": {
+        "url": "https://github.com/aarjeic-arch/nuoma-native/releases/download/native-v1/numa-eschaton.apk",
+        "sizeMB": 0.48,
+        "kind": "apk"
+      }
+    }
+  },
+  {
+    "file": "native:al-siraa",
+    "name": "الصِّراع",
+    "nameEn": "AlSiraa",
+    "version": "1.0.0",
+    "sizeMB": 0.69,
+    "description": "لعبة الصراع الملحمية — أندرويد",
+    "descriptionEn": "The epic conflict game — Android",
+    "icon": "",
+    "capabilities": [],
+    "native": {
+      "android": {
+        "url": "https://github.com/aarjeic-arch/nuoma-native/releases/download/native-v1/al-siraa.apk",
+        "sizeMB": 0.69,
+        "kind": "apk"
+      }
+    }
+  },
+  {
+    "file": "native:nouma-spiritscan",
+    "name": "نوما سبيريت سكان",
+    "nameEn": "NOUMA SpiritScan",
+    "version": "11.0",
+    "sizeMB": 72.56,
+    "description": "كاشف الظواهر EMF/LiDAR — أندرويد",
+    "descriptionEn": "EMF/LiDAR phenomenon scanner — Android",
+    "icon": "",
+    "capabilities": [],
+    "native": {
+      "android": {
+        "url": "https://github.com/aarjeic-arch/nuoma-native/releases/download/native-v1/nouma-spiritscan.apk",
+        "sizeMB": 72.56,
+        "kind": "apk"
+      }
+    }
+  },
+  {
+    "file": "native:numa-windows",
+    "name": "نوما لسطح المكتب",
+    "nameEn": "NUMA for Windows",
+    "version": "1.0.0",
+    "sizeMB": 106.71,
+    "description": "منظومة نوما الكاملة لويندوز — مثبّت أو محمول",
+    "descriptionEn": "Full NUMA suite for Windows — installer or portable",
+    "icon": "",
+    "capabilities": [],
+    "native": {
+      "windows": {
+        "setupUrl": "https://github.com/aarjeic-arch/nuoma-native/releases/download/native-v1/numa-setup.exe",
+        "sizeMB": 106.71,
+        "portableUrl": "https://github.com/aarjeic-arch/nuoma-native/releases/download/native-v1/numa-portable.exe",
+        "kind": "exe"
+      }
+    }
+  },
+  {
+    "file": "native:nouma-os-3d",
+    "name": "نوما OS ثلاثي الأبعاد",
+    "nameEn": "Nouma OS 3D Desktop",
+    "version": "1.3.0",
+    "sizeMB": 101.37,
+    "description": "سطح مكتب نوما ثلاثي الأبعاد — نظام نوافذ، لوحة أوامر، مراقب حيّ، وعمليات ملفات حقيقية — ويندوز",
+    "descriptionEn": "Nuoma 3D holographic desktop — windows, command palette, live monitor, real file ops — Windows",
+    "icon": "",
+    "capabilities": [],
+    "native": {
+      "windows": {
+        "setupUrl": "https://github.com/aarjeic-arch/nuoma-native/releases/download/native-v1/nouma-os-3d-setup.exe",
+        "sizeMB": 101.37,
+        "portableUrl": "https://github.com/aarjeic-arch/nuoma-native/releases/download/native-v1/nouma-os-3d-portable.exe",
+        "kind": "exe"
+      }
+    }
+  },
+  {
+    "file": "native:cyber-gel",
+    "name": "الهلام السيبراني",
+    "nameEn": "Cyber Gel",
+    "version": "1.1.0",
+    "sizeMB": 75.56,
+    "description": "هلامٌ سيبرانيّ دفاعيّ محليّ — خداعٌ نشطٌ للمهاجمين يعمل على جهازك دون سحابة",
+    "descriptionEn": "Local-first defensive cyber-deception desktop app",
+    "icon": "",
+    "capabilities": [],
+    "native": {
+      "windows": {
+        "setupUrl": "https://github.com/aarjeic-arch/nuoma-native/releases/download/native-v1/cyber-gel-setup.exe",
+        "sizeMB": 75.56,
+        "portableUrl": "https://github.com/aarjeic-arch/nuoma-native/releases/download/native-v1/cyber-gel-portable.exe",
+        "kind": "exe"
+      }
+    }
+  },
+  {
+    "file": "native:ledgersync",
+    "name": "ليدجر سِنك",
+    "nameEn": "LedgerSync",
+    "version": "2.2.0",
+    "sizeMB": 154.14,
+    "description": "مزامنة الدفاتر — تطبيق سطح مكتب لاستخراج بيانات الفواتير بصرياً (OCR) وإدارتها",
+    "descriptionEn": "Desktop invoice-OCR & ledger app (Electron + Flask + Three.js)",
+    "icon": "",
+    "capabilities": [],
+    "native": {
+      "windows": {
+        "setupUrl": "https://github.com/aarjeic-arch/nuoma-native/releases/download/native-v1/ledgersync-setup.exe",
+        "sizeMB": 154.14,
+        "kind": "exe"
+      }
+    }
+  },
+  {
+    "file": "native:mishkat",
+    "name": "مشكاة البقاء",
+    "nameEn": "Mishkat Survival",
+    "version": "2.0.0",
+    "sizeMB": 3.24,
+    "description": "تطبيق نجاةٍ يعمل دون اتصال: شبكةٌ محلية، معارف للبقاء، وإدارة طاقة",
+    "descriptionEn": "Offline survival toolkit — local mesh, knowledge, power management",
+    "icon": "",
+    "capabilities": [],
+    "native": {
+      "android": {
+        "url": "https://github.com/aarjeic-arch/nuoma-native/releases/download/native-v1/mishkat.apk",
+        "sizeMB": 3.24,
+        "kind": "apk"
+      }
+    }
+  },
+  {
+    "file": "native:cosmic-atom",
+    "name": "الذرة الكونية",
+    "nameEn": "Cosmic Atom",
+    "version": "1.0.0",
+    "sizeMB": 10.36,
+    "description": "لعبة كيمياء تعليمية لبناء الذرّات والعناصر بتفاعلٍ ثلاثيّ الأبعاد",
+    "descriptionEn": "Educational chemistry game — build atoms and elements",
+    "icon": "",
+    "capabilities": [],
+    "native": {
+      "android": {
+        "url": "https://github.com/aarjeic-arch/nuoma-native/releases/download/native-v1/cosmic-atom.apk",
+        "sizeMB": 10.36,
+        "kind": "apk"
+      }
+    }
+  },
+  {
+    "file": "native:ghost-science",
+    "name": "غوست ساينس M3",
+    "nameEn": "Ghost Science M3",
+    "version": "1.0.0",
+    "sizeMB": 12.02,
+    "description": "صندوق أدواتٍ متعدّد المستشعرات لاستكشاف الظواهر والمجالات الفيزيائية (EMF واستشعار)",
+    "descriptionEn": "Multi-sensor toolkit for exploring phenomena & physical fields (EMF, sensing)",
+    "icon": "",
+    "capabilities": [],
+    "native": {
+      "android": {
+        "url": "https://github.com/aarjeic-arch/nuoma-native/releases/download/native-v1/ghost-science-m3.apk",
+        "sizeMB": 12.02,
+        "kind": "apk"
+      }
+    }
+  },
+  {
+    "file": "native:qiyamah",
+    "name": "القيامة",
+    "nameEn": "Qiyamah",
+    "version": "1.0.0",
+    "sizeMB": 1.32,
+    "description": "القيامة — تطبيق أندرويد تفاعلي",
+    "descriptionEn": "Qiyamah — interactive Android app",
+    "icon": "",
+    "capabilities": [],
+    "native": {
+      "android": {
+        "url": "https://github.com/aarjeic-arch/nuoma-native/releases/download/native-v1/qiyamah.apk",
+        "sizeMB": 1.32,
+        "kind": "apk"
+      }
+    }
+  },
+  {
+    "file": "native:matrix-vision",
+    "name": "المصفوفة",
+    "nameEn": "Matrix Vision",
+    "version": "1.0.0",
+    "sizeMB": 22.75,
+    "description": "المصفوفة — ماسح أجسامٍ بالواقع المعزّز (AR) يتعرّف على ما حولك",
+    "descriptionEn": "AR object-scanner — recognizes objects around you",
+    "icon": "",
+    "capabilities": [],
+    "native": {
+      "android": {
+        "url": "https://github.com/aarjeic-arch/nuoma-native/releases/download/native-v1/matrix-vision.apk",
+        "sizeMB": 22.75,
+        "kind": "apk"
+      }
+    }
+  },
+  {
+    "file": "native:quran-sadaqa",
+    "name": "القرآن صدقة جارية",
+    "nameEn": "Quran Sadaqa",
+    "version": "1.0.0",
+    "sizeMB": 10.88,
+    "description": "القرآن الكريم كاملاً دون اتصال — بتلاوة الشيخ الحصري — مع مكتبة «تأمّلات نوما»، بلا إعلانات، صدقةٌ جارية",
+    "descriptionEn": "The complete Qur'an offline — Al-Husary recitation + the Nouma reflections library — ad-free, ongoing charity",
+    "icon": "",
+    "capabilities": [],
+    "native": {
+      "android": {
+        "url": "https://github.com/aarjeic-arch/nuoma-native/releases/download/native-v1/quran-sadaqa.apk",
+        "sizeMB": 10.88,
+        "kind": "apk"
+      }
+    }
+  }
+]

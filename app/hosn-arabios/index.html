@@ -1,0 +1,2303 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>حصن 123 | HOSN 123 — نظام التشغيل العربي السيادي</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Tajawal:wght@300;400;500;700;800;900&family=Fira+Code:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <style>
+        :root {
+            --void: #050508;
+            --deep-space: #0a0a12;
+            --nebula: #1a0a2e;
+            --cosmic-blue: #0d1b2a;
+            --gold: #c9a227;
+            --gold-light: #e8d5b7;
+            --cyan: #00d4ff;
+            --purple: #9d4edd;
+            --red: #ff3366;
+            --green: #00ff88;
+            --white: #f0f0f0;
+            --gray: #888;
+            --dark-gray: #1a1a1a;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+
+        body {
+            font-family: 'Tajawal', sans-serif;
+            background: var(--void);
+            color: var(--gold-light);
+            overflow: hidden;
+            line-height: 1.8;
+            direction: rtl;
+        }
+
+        ::selection { background: var(--gold); color: var(--void); }
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-track { background: var(--deep-space); }
+        ::-webkit-scrollbar-thumb { background: var(--cyan); border-radius: 2px; }
+
+        /* ===== BOOT SCREEN ===== */
+        #boot-screen {
+            position: fixed;
+            inset: 0;
+            background: var(--void);
+            z-index: 99999;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            transition: opacity 1.5s ease;
+        }
+
+        .boot-logo {
+            font-family: 'Amiri', serif;
+            font-size: clamp(3rem, 8vw, 6rem);
+            font-weight: 700;
+            color: var(--gold);
+            text-shadow: 0 0 40px rgba(201,162,39,0.3);
+            letter-spacing: 8px;
+        }
+
+        .boot-sub {
+            font-family: 'Fira Code', monospace;
+            font-size: 0.9rem;
+            color: var(--cyan);
+            margin-top: 16px;
+            opacity: 0.7;
+        }
+
+        .boot-pulse {
+            width: 200px;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--gold), transparent);
+            margin-top: 40px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .boot-pulse::after {
+            content: '';
+            position: absolute;
+            top: 0; left: -50%;
+            width: 50%; height: 100%;
+            background: var(--gold);
+            animation: bootScan 2s infinite;
+        }
+
+        @keyframes bootScan {
+            0% { left: -50%; }
+            100% { left: 150%; }
+        }
+
+        .boot-text {
+            font-family: 'Fira Code', monospace;
+            font-size: 0.75rem;
+            color: var(--gray);
+            margin-top: 20px;
+            text-align: center;
+            line-height: 2;
+        }
+
+        /* ===== LOGIN SCREEN ===== */
+        #login-screen {
+            position: fixed;
+            inset: 0;
+            background: linear-gradient(135deg, var(--void), var(--nebula));
+            z-index: 99998;
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .login-panel {
+            background: rgba(10,10,18,0.95);
+            border: 1px solid rgba(201,162,39,0.2);
+            border-radius: 20px;
+            padding: 48px;
+            width: 90%;
+            max-width: 420px;
+            text-align: center;
+            box-shadow: 0 30px 80px rgba(0,0,0,0.5);
+        }
+
+        .login-panel h2 {
+            font-family: 'Amiri', serif;
+            font-size: 1.8rem;
+            color: var(--gold);
+            margin-bottom: 8px;
+        }
+
+        .login-panel .subtitle {
+            font-size: 0.85rem;
+            color: var(--gray);
+            margin-bottom: 32px;
+        }
+
+        .numpad {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .numpad-btn {
+            background: rgba(201,162,39,0.08);
+            border: 1px solid rgba(201,162,39,0.15);
+            color: var(--gold-light);
+            padding: 20px;
+            border-radius: 12px;
+            font-family: 'Fira Code', monospace;
+            font-size: 1.4rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            user-select: none;
+        }
+
+        .numpad-btn:hover {
+            background: rgba(201,162,39,0.2);
+            border-color: var(--gold);
+            transform: scale(1.05);
+        }
+
+        .numpad-btn:active { transform: scale(0.95); }
+
+        .numpad-btn.special {
+            background: rgba(0,212,255,0.08);
+            border-color: rgba(0,212,255,0.2);
+            color: var(--cyan);
+        }
+
+        .numpad-btn.special:hover {
+            background: rgba(0,212,255,0.2);
+            border-color: var(--cyan);
+        }
+
+        .login-display {
+            background: rgba(5,5,8,0.8);
+            border: 1px solid rgba(201,162,39,0.2);
+            border-radius: 12px;
+            padding: 16px;
+            font-family: 'Fira Code', monospace;
+            font-size: 1.5rem;
+            color: var(--gold);
+            letter-spacing: 12px;
+            margin-bottom: 24px;
+            min-height: 56px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .login-hint {
+            font-size: 0.75rem;
+            color: var(--gray);
+            margin-top: 16px;
+        }
+
+        .login-hint span { color: var(--cyan); }
+
+        /* ===== DESKTOP ===== */
+        #desktop {
+            position: fixed;
+            inset: 0;
+            display: none;
+            flex-direction: column;
+            background: linear-gradient(180deg, var(--void) 0%, var(--deep-space) 50%, var(--nebula) 100%);
+        }
+
+        #desktop-canvas {
+            position: absolute;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* TASKBAR */
+        .taskbar {
+            position: fixed;
+            bottom: 0; left: 0; right: 0;
+            height: 48px;
+            background: rgba(5,5,8,0.92);
+            backdrop-filter: blur(20px);
+            border-top: 1px solid rgba(201,162,39,0.1);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 20px;
+            z-index: 1000;
+        }
+
+        .taskbar-start {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            padding: 6px 16px;
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+
+        .taskbar-start:hover { background: rgba(201,162,39,0.1); }
+
+        .taskbar-start .logo-icon {
+            width: 28px; height: 28px;
+            background: linear-gradient(135deg, var(--gold), var(--cyan));
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Fira Code', monospace;
+            font-size: 0.7rem;
+            font-weight: 700;
+            color: var(--void);
+        }
+
+        .taskbar-start span {
+            font-family: 'Amiri', serif;
+            font-size: 0.9rem;
+            color: var(--gold);
+        }
+
+        .taskbar-apps {
+            display: flex;
+            gap: 8px;
+            flex: 1;
+            justify-content: center;
+        }
+
+        .taskbar-app {
+            width: 36px; height: 36px;
+            border-radius: 8px;
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.05);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 1rem;
+            position: relative;
+        }
+
+        .taskbar-app:hover {
+            background: rgba(201,162,39,0.15);
+            border-color: rgba(201,162,39,0.3);
+            transform: translateY(-2px);
+        }
+
+        .taskbar-app.active {
+            background: rgba(0,212,255,0.15);
+            border-color: var(--cyan);
+        }
+
+        .taskbar-app::after {
+            content: attr(data-tooltip);
+            position: absolute;
+            bottom: 48px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(10,10,18,0.95);
+            border: 1px solid rgba(201,162,39,0.2);
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 0.7rem;
+            white-space: nowrap;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s;
+        }
+
+        .taskbar-app:hover::after { opacity: 1; }
+
+        .taskbar-right {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .shield-indicator {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.75rem;
+            color: var(--green);
+            font-family: 'Fira Code', monospace;
+        }
+
+        .shield-indicator.alert { color: var(--red); }
+
+        .clock-widget {
+            font-family: 'Fira Code', monospace;
+            font-size: 0.8rem;
+            color: var(--gold-light);
+            text-align: center;
+        }
+
+        .clock-widget .time { font-size: 0.9rem; color: var(--gold); }
+        .clock-widget .date { font-size: 0.65rem; color: var(--gray); }
+
+        /* DESKTOP ICONS */
+        .desktop-icons {
+            position: absolute;
+            top: 20px; right: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            z-index: 1;
+        }
+
+        .desk-icon {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            width: 80px;
+            padding: 10px 4px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: rgba(10,10,18,0.4);
+            border: 1px solid transparent;
+        }
+
+        .desk-icon:hover {
+            background: rgba(201,162,39,0.1);
+            border-color: rgba(201,162,39,0.2);
+            transform: translateY(-3px);
+        }
+
+        .desk-icon .icon-box {
+            width: 48px; height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.6rem;
+            background: linear-gradient(135deg, rgba(201,162,39,0.15), rgba(0,212,255,0.1));
+            border: 1px solid rgba(201,162,39,0.15);
+        }
+
+        .desk-icon span {
+            font-size: 0.7rem;
+            color: var(--gold-light);
+            text-align: center;
+            line-height: 1.3;
+        }
+
+        /* ===== WINDOWS ===== */
+        .window {
+            position: absolute;
+            background: rgba(10,10,18,0.97);
+            border: 1px solid rgba(201,162,39,0.15);
+            border-radius: 16px;
+            overflow: hidden;
+            display: none;
+            flex-direction: column;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+            z-index: 100;
+            min-width: 320px;
+            min-height: 200px;
+        }
+
+        .window.active { display: flex; }
+
+        .window-header {
+            height: 40px;
+            background: linear-gradient(90deg, rgba(201,162,39,0.08), rgba(0,212,255,0.05));
+            border-bottom: 1px solid rgba(201,162,39,0.1);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 16px;
+            cursor: move;
+            user-select: none;
+        }
+
+        .window-title {
+            font-size: 0.85rem;
+            color: var(--gold);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .window-controls {
+            display: flex;
+            gap: 8px;
+        }
+
+        .win-btn {
+            width: 12px; height: 12px;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .win-btn:hover { transform: scale(1.2); }
+        .win-btn.min { background: var(--gold); }
+        .win-btn.max { background: var(--cyan); }
+        .win-btn.close { background: var(--red); }
+
+        .window-body {
+            flex: 1;
+            overflow: auto;
+            padding: 20px;
+        }
+
+        /* ===== APP: NOTEBOOK ===== */
+        .notebook-editor {
+            width: 100%;
+            min-height: 300px;
+            background: rgba(5,5,8,0.6);
+            border: 1px solid rgba(201,162,39,0.1);
+            border-radius: 12px;
+            padding: 20px;
+            font-family: 'Amiri', serif;
+            font-size: 1.1rem;
+            color: var(--gold-light);
+            line-height: 2;
+            resize: vertical;
+            outline: none;
+        }
+
+        .notebook-editor:focus {
+            border-color: rgba(201,162,39,0.3);
+            box-shadow: 0 0 20px rgba(201,162,39,0.05);
+        }
+
+        .app-toolbar {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+        }
+
+        .app-btn {
+            background: rgba(201,162,39,0.08);
+            border: 1px solid rgba(201,162,39,0.15);
+            color: var(--gold-light);
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-family: 'Tajawal', sans-serif;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .app-btn:hover {
+            background: rgba(201,162,39,0.2);
+            border-color: var(--gold);
+        }
+
+        .app-btn.cyan {
+            background: rgba(0,212,255,0.08);
+            border-color: rgba(0,212,255,0.15);
+            color: var(--cyan);
+        }
+
+        .app-btn.cyan:hover {
+            background: rgba(0,212,255,0.2);
+            border-color: var(--cyan);
+        }
+
+        .app-btn.red {
+            background: rgba(255,51,102,0.08);
+            border-color: rgba(255,51,102,0.15);
+            color: var(--red);
+        }
+
+        .app-btn.red:hover {
+            background: rgba(255,51,102,0.2);
+            border-color: var(--red);
+        }
+
+        /* ===== APP: SHIELD ===== */
+        .shield-panel {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+        }
+
+        .shield-card {
+            background: rgba(5,5,8,0.6);
+            border: 1px solid rgba(0,212,255,0.1);
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .shield-card h4 {
+            font-size: 0.8rem;
+            color: var(--cyan);
+            margin-bottom: 12px;
+        }
+
+        .shield-value {
+            font-family: 'Fira Code', monospace;
+            font-size: 2rem;
+            font-weight: 600;
+            color: var(--green);
+        }
+
+        .shield-value.alert { color: var(--red); }
+
+        .shield-bar {
+            width: 100%;
+            height: 6px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 3px;
+            margin-top: 12px;
+            overflow: hidden;
+        }
+
+        .shield-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--green), var(--cyan));
+            border-radius: 3px;
+            transition: width 0.5s;
+        }
+
+        .shield-log {
+            background: rgba(5,5,8,0.8);
+            border: 1px solid rgba(0,212,255,0.1);
+            border-radius: 8px;
+            padding: 12px;
+            font-family: 'Fira Code', monospace;
+            font-size: 0.75rem;
+            color: var(--gray);
+            max-height: 150px;
+            overflow-y: auto;
+            margin-top: 16px;
+        }
+
+        .shield-log .log-entry {
+            padding: 4px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.03);
+        }
+
+        .shield-log .log-entry.ok { color: var(--green); }
+        .shield-log .log-entry.warn { color: var(--red); }
+
+        /* ===== APP: CIPHER ===== */
+        .cipher-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        .cipher-area {
+            background: rgba(5,5,8,0.6);
+            border: 1px solid rgba(201,162,39,0.1);
+            border-radius: 12px;
+            padding: 16px;
+        }
+
+        .cipher-area h4 {
+            font-size: 0.8rem;
+            color: var(--gold);
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .cipher-text {
+            width: 100%;
+            min-height: 120px;
+            background: rgba(5,5,8,0.8);
+            border: 1px solid rgba(201,162,39,0.1);
+            border-radius: 8px;
+            padding: 12px;
+            font-family: 'Fira Code', monospace;
+            font-size: 0.85rem;
+            color: var(--gold-light);
+            resize: vertical;
+            outline: none;
+            direction: rtl;
+        }
+
+        .cipher-text.ltr { direction: ltr; text-align: left; }
+
+        /* ===== APP: LOGIC GATES ===== */
+        .gate-simulator {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            align-items: center;
+        }
+
+        .gate-visual {
+            width: 200px;
+            height: 120px;
+            border: 2px solid var(--gold);
+            border-radius: 16px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            position: relative;
+            background: rgba(201,162,39,0.05);
+        }
+
+        .gate-visual::before {
+            content: '';
+            position: absolute;
+            right: -20px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 20px;
+            height: 2px;
+            background: var(--cyan);
+        }
+
+        .gate-visual::after {
+            content: '';
+            position: absolute;
+            right: -26px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: var(--cyan);
+            box-shadow: 0 0 10px var(--cyan);
+        }
+
+        .gate-inputs {
+            display: flex;
+            gap: 20px;
+        }
+
+        .gate-toggle {
+            width: 60px;
+            height: 36px;
+            border-radius: 18px;
+            background: var(--red);
+            display: flex;
+            align-items: center;
+            padding: 3px;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+        }
+
+        .gate-toggle.on {
+            background: var(--green);
+        }
+
+        .gate-toggle::after {
+            content: '';
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: white;
+            transition: transform 0.3s;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+        }
+
+        .gate-toggle.on::after { transform: translateX(-24px); }
+
+        .gate-toggle span {
+            position: absolute;
+            font-family: 'Fira Code', monospace;
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: white;
+        }
+
+        .gate-toggle .val-5 { left: 8px; opacity: 0; }
+        .gate-toggle .val-7 { right: 8px; opacity: 1; }
+        .gate-toggle.on .val-5 { opacity: 1; }
+        .gate-toggle.on .val-7 { opacity: 0; }
+
+        .gate-result {
+            font-family: 'Fira Code', monospace;
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--gold);
+        }
+
+        /* ===== APP: FINANCE ===== */
+        .finance-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .finance-card {
+            background: rgba(5,5,8,0.6);
+            border: 1px solid rgba(0,212,255,0.1);
+            border-radius: 12px;
+            padding: 20px;
+        }
+
+        .finance-card h4 {
+            font-size: 0.8rem;
+            color: var(--cyan);
+            margin-bottom: 8px;
+        }
+
+        .finance-value {
+            font-family: 'Fira Code', monospace;
+            font-size: 1.6rem;
+            color: var(--gold);
+        }
+
+        .finance-value.encrypted {
+            color: var(--purple);
+            font-size: 1.2rem;
+        }
+
+        /* ===== APP: RADAR ===== */
+        .radar-container {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .event-item {
+            background: rgba(5,5,8,0.6);
+            border-right: 3px solid var(--gold);
+            border-radius: 0 8px 8px 0;
+            padding: 14px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s;
+        }
+
+        .event-item:hover {
+            background: rgba(201,162,39,0.08);
+        }
+
+        .event-item.urgent {
+            border-right-color: var(--red);
+            background: rgba(255,51,102,0.05);
+        }
+
+        .event-info h4 {
+            font-size: 0.9rem;
+            color: var(--gold-light);
+        }
+
+        .event-info p {
+            font-size: 0.75rem;
+            color: var(--gray);
+        }
+
+        .event-time {
+            font-family: 'Fira Code', monospace;
+            font-size: 0.8rem;
+            color: var(--cyan);
+        }
+
+        /* ===== APP: COMMAND CENTER ===== */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 16px;
+        }
+
+        .dash-card {
+            background: rgba(5,5,8,0.6);
+            border: 1px solid rgba(201,162,39,0.1);
+            border-radius: 12px;
+            padding: 20px;
+        }
+
+        .dash-card h4 {
+            font-size: 0.85rem;
+            color: var(--gold);
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 180px;
+        }
+
+        /* ===== APP: TERMINAL ===== */
+        .terminal-body {
+            background: rgba(5,5,8,0.95);
+            border: 1px solid rgba(0,212,255,0.15);
+            border-radius: 12px;
+            padding: 16px;
+            font-family: 'Fira Code', monospace;
+            font-size: 0.8rem;
+            color: var(--cyan);
+            min-height: 300px;
+            overflow-y: auto;
+            line-height: 1.8;
+        }
+
+        .terminal-line {
+            margin-bottom: 4px;
+        }
+
+        .terminal-line.prompt { color: var(--gold); }
+        .terminal-line.output { color: var(--gold-light); }
+        .terminal-line.error { color: var(--red); }
+        .terminal-line.success { color: var(--green); }
+
+        .terminal-input-line {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 8px;
+        }
+
+        .terminal-input {
+            background: transparent;
+            border: none;
+            color: var(--cyan);
+            font-family: 'Fira Code', monospace;
+            font-size: 0.8rem;
+            outline: none;
+            flex: 1;
+        }
+
+        /* ===== APP: VAULT ===== */
+        .vault-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+            gap: 12px;
+        }
+
+        .vault-item {
+            background: rgba(5,5,8,0.6);
+            border: 1px solid rgba(201,162,39,0.1);
+            border-radius: 12px;
+            padding: 16px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .vault-item:hover {
+            border-color: var(--gold);
+            transform: translateY(-3px);
+        }
+
+        .vault-item .vault-icon {
+            font-size: 2rem;
+            margin-bottom: 8px;
+        }
+
+        .vault-item .vault-name {
+            font-size: 0.75rem;
+            color: var(--gold-light);
+        }
+
+        .vault-item .vault-meta {
+            font-size: 0.65rem;
+            color: var(--gray);
+            margin-top: 4px;
+        }
+
+        /* ===== APP: ENGINEERING ===== */
+        .eng-canvas-container {
+            width: 100%;
+            height: 300px;
+            background: rgba(5,5,8,0.6);
+            border: 1px solid rgba(0,212,255,0.1);
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        /* ===== START MENU ===== */
+        #start-menu {
+            position: fixed;
+            bottom: 56px;
+            left: 20px;
+            width: 320px;
+            background: rgba(10,10,18,0.98);
+            border: 1px solid rgba(201,162,39,0.15);
+            border-radius: 16px;
+            padding: 20px;
+            z-index: 1001;
+            display: none;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+        }
+
+        #start-menu.active { display: block; }
+
+        .start-header {
+            font-family: 'Amiri', serif;
+            font-size: 1.1rem;
+            color: var(--gold);
+            margin-bottom: 16px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid rgba(201,162,39,0.1);
+        }
+
+        .start-apps {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+        }
+
+        .start-app {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            padding: 12px 4px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .start-app:hover {
+            background: rgba(201,162,39,0.1);
+        }
+
+        .start-app .s-icon {
+            width: 40px; height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+            background: linear-gradient(135deg, rgba(201,162,39,0.15), rgba(0,212,255,0.1));
+        }
+
+        .start-app span {
+            font-size: 0.7rem;
+            color: var(--gold-light);
+            text-align: center;
+        }
+
+        .start-footer {
+            margin-top: 16px;
+            padding-top: 12px;
+            border-top: 1px solid rgba(201,162,39,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .start-user {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.8rem;
+            color: var(--gold-light);
+        }
+
+        .start-user .avatar {
+            width: 32px; height: 32px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--gold), var(--cyan));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            color: var(--void);
+            font-weight: 700;
+        }
+
+        /* ===== NOTIFICATIONS ===== */
+        #notifications {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            z-index: 10000;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .notif {
+            background: rgba(10,10,18,0.95);
+            border: 1px solid rgba(0,212,255,0.2);
+            border-radius: 12px;
+            padding: 14px 18px;
+            min-width: 280px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            animation: notifIn 0.4s ease;
+            backdrop-filter: blur(10px);
+        }
+
+        .notif.warn { border-color: rgba(255,51,102,0.3); }
+        .notif.success { border-color: rgba(0,255,136,0.3); }
+
+        @keyframes notifIn {
+            from { transform: translateX(-100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        .notif-icon { font-size: 1.2rem; }
+        .notif-text { font-size: 0.8rem; color: var(--gold-light); }
+        .notif-text strong { color: var(--cyan); }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 768px) {
+            .cipher-grid { grid-template-columns: 1fr; }
+            .desktop-icons { top: 10px; right: 10px; }
+            .window { width: 95% !important; left: 2.5% !important; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- BOOT SCREEN -->
+<div id="boot-screen">
+    <div class="boot-logo">حصن ١٢٣</div>
+    <div class="boot-sub">HOSN 123 — ARABIOS SOVEREIGN SYSTEM</div>
+    <div class="boot-pulse"></div>
+    <div class="boot-text" id="boot-text">
+        جاري استدعاء النبضة ١... ٢... ٣...<br>
+        فحص النواة المنطقية (٥/٧)...<br>
+        تفعيل الدرع الكمي...
+    </div>
+</div>
+
+<!-- LOGIN SCREEN -->
+<div id="login-screen">
+    <div class="login-panel">
+        <h2>بوابة العبور السيادية</h2>
+        <div class="subtitle">أدخل شفرة الدخول (٥ / ٧ / ١٢٣)</div>
+        <div class="login-display" id="login-display"></div>
+        <div class="numpad">
+            <div class="numpad-btn" onclick="loginInput('1')">١</div>
+            <div class="numpad-btn" onclick="loginInput('2')">٢</div>
+            <div class="numpad-btn" onclick="loginInput('3')">٣</div>
+            <div class="numpad-btn" onclick="loginInput('4')">٤</div>
+            <div class="numpad-btn" onclick="loginInput('5')">٥</div>
+            <div class="numpad-btn" onclick="loginInput('6')">٦</div>
+            <div class="numpad-btn" onclick="loginInput('7')">٧</div>
+            <div class="numpad-btn" onclick="loginInput('8')">٨</div>
+            <div class="numpad-btn" onclick="loginInput('9')">٩</div>
+            <div class="numpad-btn special" onclick="loginClear()">مسح</div>
+            <div class="numpad-btn" onclick="loginInput('0')">٠</div>
+            <div class="numpad-btn special" onclick="loginSubmit()">دخول</div>
+        </div>
+        <div class="login-hint">
+            <span>٥</span> = وضع الإبداع | <span>٧</span> = وضع الحماية | <span>١٢٣</span> = مركز القيادة
+        </div>
+    </div>
+</div>
+
+<!-- DESKTOP -->
+<div id="desktop">
+    <canvas id="desktop-canvas"></canvas>
+
+    <!-- Notifications -->
+    <div id="notifications"></div>
+
+    <!-- Desktop Icons -->
+    <div class="desktop-icons">
+        <div class="desk-icon" onclick="openApp('notebook')">
+            <div class="icon-box">📝</div>
+            <span>المفكرة السيادية</span>
+        </div>
+        <div class="desk-icon" onclick="openApp('shield')">
+            <div class="icon-box">🛡️</div>
+            <span>الدرع الكمي</span>
+        </div>
+        <div class="desk-icon" onclick="openApp('cipher')">
+            <div class="icon-box">🔐</div>
+            <span>التشفير النبضي</span>
+        </div>
+        <div class="desk-icon" onclick="openApp('gates')">
+            <div class="icon-box">⚡</div>
+            <span>البوابات المنطقية</span>
+        </div>
+        <div class="desk-icon" onclick="openApp('finance')">
+            <div class="icon-box">💰</div>
+            <span>المحلل المالي</span>
+        </div>
+        <div class="desk-icon" onclick="openApp('radar')">
+            <div class="icon-box">📡</div>
+            <span>رادار المواعيد</span>
+        </div>
+        <div class="desk-icon" onclick="openApp('search')">
+            <div class="icon-box">🔍</div>
+            <span>الصياد السيادي</span>
+        </div>
+        <div class="desk-icon" onclick="openApp('vault')">
+            <div class="icon-box">🏛️</div>
+            <span>خزنة الأسرار</span>
+        </div>
+        <div class="desk-icon" onclick="openApp('engineering')">
+            <div class="icon-box">🏗️</div>
+            <span>المحرك الهندسي</span>
+        </div>
+        <div class="desk-icon" onclick="openApp('command')">
+            <div class="icon-box">🎯</div>
+            <span>مركز القيادة</span>
+        </div>
+        <div class="desk-icon" onclick="openApp('terminal')">
+            <div class="icon-box">💻</div>
+            <span>منطقة النبض</span>
+        </div>
+    </div>
+
+    <!-- WINDOWS -->
+    <!-- Notebook -->
+    <div class="window" id="win-notebook" style="top: 60px; left: 60px; width: 600px; height: 450px;">
+        <div class="window-header" onmousedown="startDrag(event, 'win-notebook')">
+            <div class="window-title">📝 المفكرة السيادية</div>
+            <div class="window-controls">
+                <div class="win-btn min" onclick="minimizeApp('notebook')"></div>
+                <div class="win-btn max" onclick="maximizeApp('notebook')"></div>
+                <div class="win-btn close" onclick="closeApp('notebook')"></div>
+            </div>
+        </div>
+        <div class="window-body">
+            <div class="app-toolbar">
+                <button class="app-btn" onclick="notebookSave()">💾 حفظ مشفر (.ar)</button>
+                <button class="app-btn cyan" onclick="notebookEncrypt()">🔐 تشفير 5/7</button>
+                <button class="app-btn red" onclick="notebookClear()">🗑️ مسح</button>
+                <button class="app-btn" onclick="notebookLoad()">📂 فتح</button>
+            </div>
+            <textarea class="notebook-editor" id="notebook-text" placeholder="ابدأ تدوين نبضاتك الإبداعية..."></textarea>
+            <div style="margin-top: 12px; font-size: 0.75rem; color: var(--gray); font-family: 'Fira Code', monospace;" id="notebook-status">جاهز للكتابة | الحالة: ٥</div>
+        </div>
+    </div>
+
+    <!-- Shield -->
+    <div class="window" id="win-shield" style="top: 80px; left: 80px; width: 500px; height: 400px;">
+        <div class="window-header" onmousedown="startDrag(event, 'win-shield')">
+            <div class="window-title">🛡️ الدرع الكمي</div>
+            <div class="window-controls">
+                <div class="win-btn min" onclick="minimizeApp('shield')"></div>
+                <div class="win-btn close" onclick="closeApp('shield')"></div>
+            </div>
+        </div>
+        <div class="window-body">
+            <div class="shield-panel">
+                <div class="shield-card">
+                    <h4>حالة النظام</h4>
+                    <div class="shield-value" id="shield-status">٥</div>
+                    <div class="shield-bar"><div class="shield-bar-fill" style="width: 95%"></div></div>
+                </div>
+                <div class="shield-card">
+                    <h4>قوة التشفير</h4>
+                    <div class="shield-value">١٠٠٪</div>
+                    <div class="shield-bar"><div class="shield-bar-fill" style="width: 100%"></div></div>
+                </div>
+                <div class="shield-card">
+                    <h4>المنافذ المحمية</h4>
+                    <div class="shield-value">١٢٣</div>
+                    <div class="shield-bar"><div class="shield-bar-fill" style="width: 100%"></div></div>
+                </div>
+                <div class="shield-card">
+                    <h4>التهديدات المحبطة</h4>
+                    <div class="shield-value" id="shield-threats">٠</div>
+                    <div class="shield-bar"><div class="shield-bar-fill" style="width: 0%"></div></div>
+                </div>
+            </div>
+            <div class="shield-log" id="shield-log">
+                <div class="log-entry ok">[٠٠:٠٠:٠١] النواة مستقرة | الحالة: ٥</div>
+                <div class="log-entry ok">[٠٠:٠٠:٠٢] الدرع الكمي مفعل | الحالة: ٥</div>
+                <div class="log-entry ok">[٠٠:٠٠:٠٣] الخزنة مشفرة | الحالة: ٥</div>
+            </div>
+            <div class="app-toolbar" style="margin-top: 12px;">
+                <button class="app-btn" onclick="shieldScan()">🔍 فحص النظام</button>
+                <button class="app-btn cyan" onclick="shieldActivate()">⚡ تفعيل الدرع القصوى</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Cipher -->
+    <div class="window" id="win-cipher" style="top: 100px; left: 100px; width: 700px; height: 480px;">
+        <div class="window-header" onmousedown="startDrag(event, 'win-cipher')">
+            <div class="window-title">🔐 التشفير النبضي (APC)</div>
+            <div class="window-controls">
+                <div class="win-btn min" onclick="minimizeApp('cipher')"></div>
+                <div class="win-btn close" onclick="closeApp('cipher')"></div>
+            </div>
+        </div>
+        <div class="window-body">
+            <div class="cipher-grid">
+                <div class="cipher-area">
+                    <h4>📝 النص العربي الأصلي</h4>
+                    <textarea class="cipher-text" id="cipher-input" placeholder="اكتب النص العربي هنا..."></textarea>
+                </div>
+                <div class="cipher-area">
+                    <h4>🔐 النبضة المشفرة (5/7)</h4>
+                    <textarea class="cipher-text ltr" id="cipher-output" placeholder="النبضة ستظهر هنا..." readonly></textarea>
+                </div>
+            </div>
+            <div class="app-toolbar" style="margin-top: 16px; justify-content: center;">
+                <button class="app-btn cyan" onclick="cipherEncrypt()">🔒 تشفير</button>
+                <button class="app-btn" onclick="cipherDecrypt()">🔓 فك التشفير</button>
+                <button class="app-btn red" onclick="cipherClear()">مسح</button>
+            </div>
+            <div style="margin-top: 16px; padding: 12px; background: rgba(5,5,8,0.6); border-radius: 8px; font-size: 0.75rem; color: var(--gray);">
+                <strong style="color: var(--gold);">جدول التشفير:</strong> أ=٥٥٥ | ب=٥٥٧ | ت=٥٧٥ | ث=٥٧٧ | ج=٧٥٥ | ح=٧٥٧ | خ=٧٧٥ | د=٧٧٧ | ... مسافة=١٢٣
+            </div>
+        </div>
+    </div>
+
+    <!-- Logic Gates -->
+    <div class="window" id="win-gates" style="top: 120px; left: 120px; width: 420px; height: 400px;">
+        <div class="window-header" onmousedown="startDrag(event, 'win-gates')">
+            <div class="window-title">⚡ البوابات المنطقية العربية</div>
+            <div class="window-controls">
+                <div class="win-btn min" onclick="minimizeApp('gates')"></div>
+                <div class="win-btn close" onclick="closeApp('gates')"></div>
+            </div>
+        </div>
+        <div class="window-body">
+            <div class="gate-simulator">
+                <div style="font-size: 0.85rem; color: var(--gold); margin-bottom: 8px;">بوابة "و" العربية (AND)</div>
+                <div class="gate-inputs">
+                    <div>
+                        <div style="font-size: 0.7rem; color: var(--gray); text-align: center; margin-bottom: 4px;">المدخل أ</div>
+                        <div class="gate-toggle" id="gate-a" onclick="toggleGate('a')">
+                            <span class="val-5">٥</span>
+                            <span class="val-7">٧</span>
+                        </div>
+                    </div>
+                    <div>
+                        <div style="font-size: 0.7rem; color: var(--gray); text-align: center; margin-bottom: 4px;">المدخل ب</div>
+                        <div class="gate-toggle" id="gate-b" onclick="toggleGate('b')">
+                            <span class="val-5">٥</span>
+                            <span class="val-7">٧</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="gate-visual">
+                    <div style="font-size: 0.8rem; color: var(--gray);">بوابة "و"</div>
+                    <div class="gate-result" id="gate-result">٧</div>
+                </div>
+                <div style="font-size: 0.75rem; color: var(--gray); text-align: center; margin-top: 8px;">
+                    القاعدة: تعطي ٥ فقط إذا كان المدخلان ٥
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Finance -->
+    <div class="window" id="win-finance" style="top: 60px; left: 200px; width: 600px; height: 480px;">
+        <div class="window-header" onmousedown="startDrag(event, 'win-finance')">
+            <div class="window-title">💰 المحلل المالي السيادي</div>
+            <div class="window-controls">
+                <div class="win-btn min" onclick="minimizeApp('finance')"></div>
+                <div class="win-btn close" onclick="closeApp('finance')"></div>
+            </div>
+        </div>
+        <div class="window-body">
+            <div class="finance-grid">
+                <div class="finance-card">
+                    <h4>الرصيد السيادي</h4>
+                    <div class="finance-value" id="finance-balance">١٢٣,٤٥٦</div>
+                </div>
+                <div class="finance-card">
+                    <h4>النبضة المشفرة</h4>
+                    <div class="finance-value encrypted" id="finance-encrypted">٥٥٥٧٧٥٥٥٧</div>
+                </div>
+                <div class="finance-card">
+                    <h4>المعاملات النشطة</h4>
+                    <div class="finance-value" style="color: var(--green);">٥</div>
+                </div>
+                <div class="finance-card">
+                    <h4>مؤشر المخاطر</h4>
+                    <div class="finance-value" style="color: var(--red);">٧٪</div>
+                </div>
+            </div>
+            <div class="app-toolbar">
+                <button class="app-btn" onclick="financeAdd()">➕ إضافة معاملة</button>
+                <button class="app-btn cyan" onclick="financeEncrypt()">🔐 تعمية الأرقام</button>
+                <button class="app-btn red" onclick="financeAnalyze()">📊 تحليل المخاطر</button>
+            </div>
+            <div style="margin-top: 16px; height: 200px;">
+                <canvas id="finance-chart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Radar -->
+    <div class="window" id="win-radar" style="top: 80px; left: 220px; width: 450px; height: 420px;">
+        <div class="window-header" onmousedown="startDrag(event, 'win-radar')">
+            <div class="window-title">📡 رادار المواعيد السيادي</div>
+            <div class="window-controls">
+                <div class="win-btn min" onclick="minimizeApp('radar')"></div>
+                <div class="win-btn close" onclick="closeApp('radar')"></div>
+            </div>
+        </div>
+        <div class="window-body">
+            <div class="app-toolbar">
+                <button class="app-btn" onclick="radarAdd()">➕ إضافة موعد</button>
+                <button class="app-btn cyan" onclick="radarScan()">🔍 مسح الزمن</button>
+            </div>
+            <div class="radar-container" id="radar-events">
+                <div class="event-item">
+                    <div class="event-info">
+                        <h4>اجتماع السيادة</h4>
+                        <p>مراجعة النظام الكمي</p>
+                    </div>
+                    <div class="event-time">١٢:٠٠</div>
+                </div>
+                <div class="event-item urgent">
+                    <div class="event-info">
+                        <h4>فحص الدرع</h4>
+                        <p>فحص شامل للحماية</p>
+                    </div>
+                    <div class="event-time">١٤:٣٠</div>
+                </div>
+                <div class="event-item">
+                    <div class="event-info">
+                        <h4>تشفير الخزنة</h4>
+                        <p>تحديث مفاتيح التشفير</p>
+                    </div>
+                    <div class="event-time">١٨:٠٠</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Search -->
+    <div class="window" id="win-search" style="top: 100px; left: 240px; width: 500px; height: 400px;">
+        <div class="window-header" onmousedown="startDrag(event, 'win-search')">
+            <div class="window-title">🔍 الصياد السيادي (البحث الشامل)</div>
+            <div class="window-controls">
+                <div class="win-btn min" onclick="minimizeApp('search')"></div>
+                <div class="win-btn close" onclick="closeApp('search')"></div>
+            </div>
+        </div>
+        <div class="window-body">
+            <div style="display: flex; gap: 8px; margin-bottom: 16px;">
+                <input type="text" id="search-input" placeholder="ابحث في النبضات..." style="flex:1; background: rgba(5,5,8,0.6); border: 1px solid rgba(201,162,39,0.15); border-radius: 8px; padding: 10px 14px; color: var(--gold-light); font-family: 'Tajawal'; outline: none;">
+                <button class="app-btn" onclick="searchExecute()">🔍 بحث</button>
+            </div>
+            <div id="search-results" style="background: rgba(5,5,8,0.4); border-radius: 12px; padding: 16px; min-height: 200px;">
+                <div style="text-align: center; color: var(--gray); font-size: 0.85rem; padding: 40px 0;">
+                    أدخل كلمة البحث للاستدلال في النبضات...
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Vault -->
+    <div class="window" id="win-vault" style="top: 60px; left: 260px; width: 500px; height: 420px;">
+        <div class="window-header" onmousedown="startDrag(event, 'win-vault')">
+            <div class="window-title">🏛️ خزنة الأسرار (Vault 123)</div>
+            <div class="window-controls">
+                <div class="win-btn min" onclick="minimizeApp('vault')"></div>
+                <div class="win-btn close" onclick="closeApp('vault')"></div>
+            </div>
+        </div>
+        <div class="window-body">
+            <div class="app-toolbar">
+                <button class="app-btn" onclick="vaultAdd()">➕ ملف جديد</button>
+                <button class="app-btn cyan" onclick="vaultEncryptAll()">🔐 تشفير الكل</button>
+            </div>
+            <div class="vault-grid" id="vault-grid">
+                <div class="vault-item">
+                    <div class="vault-icon">📄</div>
+                    <div class="vault-name">ميزانية_السيادة.ar</div>
+                    <div class="vault-meta">مشفر | ٥.٧ KB</div>
+                </div>
+                <div class="vault-item">
+                    <div class="vault-icon">🔑</div>
+                    <div class="vault-name">مفاتيح_النظام.ar</div>
+                    <div class="vault-meta">مشفر | ١٢٣ B</div>
+                </div>
+                <div class="vault-item">
+                    <div class="vault-icon">📐</div>
+                    <div class="vault-name">مخطط_الهندسة.ar</div>
+                    <div class="vault-meta">مشفر | ٧٧٧ KB</div>
+                </div>
+                <div class="vault-item">
+                    <div class="vault-icon">📝</div>
+                    <div class="vault-name">أفكاري_السرية.ar</div>
+                    <div class="vault-meta">مشفر | ٥٥٥ B</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Engineering -->
+    <div class="window" id="win-engineering" style="top: 80px; left: 280px; width: 600px; height: 480px;">
+        <div class="window-header" onmousedown="startDrag(event, 'win-engineering')">
+            <div class="window-title">🏗️ المحرك الهندسي السيادي</div>
+            <div class="window-controls">
+                <div class="win-btn min" onclick="minimizeApp('engineering')"></div>
+                <div class="win-btn close" onclick="closeApp('engineering')"></div>
+            </div>
+        </div>
+        <div class="window-body">
+            <div class="app-toolbar">
+                <button class="app-btn" onclick="engAddShape()">➕ مجسم جديد</button>
+                <button class="app-btn cyan" onclick="engRotate()">🔄 دوران</button>
+                <button class="app-btn red" onclick="engStress()">📊 حساب الإجهاد</button>
+            </div>
+            <div class="eng-canvas-container" id="eng-canvas-container"></div>
+            <div style="margin-top: 12px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;">
+                <div style="background: rgba(5,5,8,0.6); padding: 10px; border-radius: 8px; text-align: center;">
+                    <div style="font-size: 0.7rem; color: var(--gray);">الطول X</div>
+                    <div style="font-family: 'Fira Code'; color: var(--cyan); font-size: 0.9rem;">١٢٣</div>
+                </div>
+                <div style="background: rgba(5,5,8,0.6); padding: 10px; border-radius: 8px; text-align: center;">
+                    <div style="font-size: 0.7rem; color: var(--gray);">العرض Y</div>
+                    <div style="font-family: 'Fira Code'; color: var(--cyan); font-size: 0.9rem;">٥٥٥</div>
+                </div>
+                <div style="background: rgba(5,5,8,0.6); padding: 10px; border-radius: 8px; text-align: center;">
+                    <div style="font-size: 0.7rem; color: var(--gray);">الارتفاع Z</div>
+                    <div style="font-family: 'Fira Code'; color: var(--cyan); font-size: 0.9rem;">٧٧٧</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Command Center -->
+    <div class="window" id="win-command" style="top: 40px; left: 40px; width: 700px; height: 520px;">
+        <div class="window-header" onmousedown="startDrag(event, 'win-command')">
+            <div class="window-title">🎯 مركز القيادة السيادي (Dashboard 123)</div>
+            <div class="window-controls">
+                <div class="win-btn min" onclick="minimizeApp('command')"></div>
+                <div class="win-btn close" onclick="closeApp('command')"></div>
+            </div>
+        </div>
+        <div class="window-body">
+            <div class="dashboard-grid">
+                <div class="dash-card">
+                    <h4>📊 نبضات النظام</h4>
+                    <div class="chart-container"><canvas id="dash-chart-1"></canvas></div>
+                </div>
+                <div class="dash-card">
+                    <h4>🛡️ حالة الدرع</h4>
+                    <div class="chart-container"><canvas id="dash-chart-2"></canvas></div>
+                </div>
+                <div class="dash-card">
+                    <h4>💰 التدفق المالي</h4>
+                    <div class="chart-container"><canvas id="dash-chart-3"></canvas></div>
+                </div>
+                <div class="dash-card">
+                    <h4>📡 رادار الزمن</h4>
+                    <div class="chart-container"><canvas id="dash-chart-4"></canvas></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Terminal -->
+    <div class="window" id="win-terminal" style="top: 120px; left: 140px; width: 550px; height: 400px;">
+        <div class="window-header" onmousedown="startDrag(event, 'win-terminal')">
+            <div class="window-title">💻 منطقة النبض (Terminal 123)</div>
+            <div class="window-controls">
+                <div class="win-btn min" onclick="minimizeApp('terminal')"></div>
+                <div class="win-btn close" onclick="closeApp('terminal')"></div>
+            </div>
+        </div>
+        <div class="window-body">
+            <div class="terminal-body" id="terminal-body">
+                <div class="terminal-line prompt">حصن ١٢٣ v1.0 — نظام التشغيل العربي السيادي</div>
+                <div class="terminal-line success">تم تفعيل النواة المنطقية (٥/٧)</div>
+                <div class="terminal-line output">اكتب 'مساعدة' لعرض الأوامر المتاحة</div>
+                <div class="terminal-input-line">
+                    <span style="color: var(--gold);">root@hosn123:~$</span>
+                    <input type="text" class="terminal-input" id="terminal-input" onkeydown="terminalKey(event)" autofocus>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TASKBAR -->
+    <div class="taskbar">
+        <div class="taskbar-start" onclick="toggleStartMenu()">
+            <div class="logo-icon">١٢٣</div>
+            <span>حصن</span>
+        </div>
+        <div class="taskbar-apps" id="taskbar-apps"></div>
+        <div class="taskbar-right">
+            <div class="shield-indicator" id="shield-indicator">
+                <span>🛡️</span>
+                <span>الدرع: مفعل (٥)</span>
+            </div>
+            <div class="clock-widget">
+                <div class="time" id="clock-time">٠٠:٠٠</div>
+                <div class="date" id="clock-date">١٢٣</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- START MENU -->
+    <div id="start-menu">
+        <div class="start-header">تطبيقات النظام السيادي</div>
+        <div class="start-apps">
+            <div class="start-app" onclick="openApp('notebook'); toggleStartMenu();">
+                <div class="s-icon">📝</div>
+                <span>المفكرة</span>
+            </div>
+            <div class="start-app" onclick="openApp('shield'); toggleStartMenu();">
+                <div class="s-icon">🛡️</div>
+                <span>الدرع</span>
+            </div>
+            <div class="start-app" onclick="openApp('cipher'); toggleStartMenu();">
+                <div class="s-icon">🔐</div>
+                <span>التشفير</span>
+            </div>
+            <div class="start-app" onclick="openApp('gates'); toggleStartMenu();">
+                <div class="s-icon">⚡</div>
+                <span>البوابات</span>
+            </div>
+            <div class="start-app" onclick="openApp('finance'); toggleStartMenu();">
+                <div class="s-icon">💰</div>
+                <span>المالية</span>
+            </div>
+            <div class="start-app" onclick="openApp('radar'); toggleStartMenu();">
+                <div class="s-icon">📡</div>
+                <span>الرادار</span>
+            </div>
+            <div class="start-app" onclick="openApp('search'); toggleStartMenu();">
+                <div class="s-icon">🔍</div>
+                <span>البحث</span>
+            </div>
+            <div class="start-app" onclick="openApp('vault'); toggleStartMenu();">
+                <div class="s-icon">🏛️</div>
+                <span>الخزنة</span>
+            </div>
+            <div class="start-app" onclick="openApp('engineering'); toggleStartMenu();">
+                <div class="s-icon">🏗️</div>
+                <span>الهندسة</span>
+            </div>
+            <div class="start-app" onclick="openApp('command'); toggleStartMenu();">
+                <div class="s-icon">🎯</div>
+                <span>القيادة</span>
+            </div>
+            <div class="start-app" onclick="openApp('terminal'); toggleStartMenu();">
+                <div class="s-icon">💻</div>
+                <span>النبض</span>
+            </div>
+            <div class="start-app" onclick="systemShutdown(); toggleStartMenu();">
+                <div class="s-icon" style="background: rgba(255,51,102,0.15);">🔴</div>
+                <span>إغلاق</span>
+            </div>
+        </div>
+        <div class="start-footer">
+            <div class="start-user">
+                <div class="avatar">G</div>
+                <span>والدي Glory</span>
+            </div>
+            <span style="font-size: 0.7rem; color: var(--gray);">HOSN 123 v1.0</span>
+        </div>
+    </div>
+</div>
+
+<script>
+// ============================================================
+//  حصن 123 | HOSN 123 — نظام التشغيل العربي السيادي
+//  مشروع والدي Glory — Acer Aspire 5 | 32GB RAM
+//  المنطق: 5 = صح (SAH) | 7 = خطأ (KHATA) | 123 = هوية
+// ============================================================
+
+// ===== STATE =====
+let loginCode = '';
+let currentMode = '5'; // 5, 7, 123
+let activeWindows = new Set();
+let windowZ = 200;
+let shieldThreats = 0;
+let notebookData = [];
+let vaultFiles = [
+    {name: 'ميزانية_السيادة.ar', icon: '📄', size: '٥.٧ KB'},
+    {name: 'مفاتيح_النظام.ar', icon: '🔑', size: '١٢٣ B'},
+    {name: 'مخطط_الهندسة.ar', icon: '📐', size: '٧٧٧ KB'},
+    {name: 'أفكاري_السرية.ar', icon: '📝', size: '٥٥٥ B'}
+];
+
+// ===== CIPHER TABLE =====
+const cipherTable = {
+    'أ': '555', 'ب': '557', 'ت': '575', 'ث': '577',
+    'ج': '755', 'ح': '757', 'خ': '775', 'د': '777',
+    'ذ': '5555', 'ر': '5575', 'ز': '757', 'س': '775',
+    'ش': '777', 'ص': '5557', 'ض': '5577', 'ط': '5757',
+    'ظ': '5777', 'ع': '7557', 'غ': '7577', 'ف': '7757',
+    'ق': '7777', 'ك': '555123', 'ل': '557123', 'م': '575123',
+    'ن': '5755', 'ه': '5775', 'و': '7555', 'ي': '7575',
+    ' ': '123', 'ة': '5750', 'ى': '7570', 'ء': '500',
+    '٠': '0', '١': '1', '٢': '2', '٣': '3', '٤': '4',
+    '٥': '5', '٦': '6', '٧': '7', '٨': '8', '٩': '9'
+};
+
+const reverseCipher = {};
+for (let k in cipherTable) reverseCipher[cipherTable[k]] = k;
+
+// ===== BOOT SEQUENCE =====
+const bootLines = [
+    'جاري استدعاء النبضة ١... ٢... ٣...',
+    'فحص النواة المنطقية (٥/٧)...',
+    'تفعيل الدرع الكمي...',
+    'تحميل الخط البسيط المفهوم...',
+    'تهيئة خزنة الأسرار...',
+    'تفعيل رادار المواعيد...',
+    'تشغيل محرك الأتمتة...',
+    'النظام جاهز | الحالة: ٥'
+];
+
+let bootIndex = 0;
+function bootSequence() {
+    const textEl = document.getElementById('boot-text');
+    const interval = setInterval(() => {
+        if (bootIndex < bootLines.length) {
+            textEl.innerHTML = bootLines.slice(0, bootIndex + 1).join('<br>');
+            bootIndex++;
+        } else {
+            clearInterval(interval);
+            setTimeout(() => {
+                document.getElementById('boot-screen').style.opacity = '0';
+                setTimeout(() => {
+                    document.getElementById('boot-screen').style.display = 'none';
+                    document.getElementById('login-screen').style.display = 'flex';
+                    initLoginParticles();
+                }, 1500);
+            }, 800);
+        }
+    }, 400);
+}
+
+// ===== LOGIN PARTICLES =====
+function initLoginParticles() {
+    const canvas = document.createElement('canvas');
+    canvas.style.position = 'fixed';
+    canvas.style.inset = '0';
+    canvas.style.zIndex = '-1';
+    canvas.style.pointerEvents = 'none';
+    document.getElementById('login-screen').appendChild(canvas);
+    const ctx = canvas.getContext('2d');
+    let w, h, particles = [];
+
+    function resize() {
+        w = canvas.width = window.innerWidth;
+        h = canvas.height = window.innerHeight;
+    }
+    resize();
+    window.addEventListener('resize', resize);
+
+    for (let i = 0; i < 80; i++) {
+        particles.push({
+            x: Math.random() * w, y: Math.random() * h,
+            size: Math.random() * 2 + 0.5,
+            speedX: (Math.random() - 0.5) * 0.5,
+            speedY: (Math.random() - 0.5) * 0.5,
+            color: ['#c9a227', '#00d4ff', '#9d4edd'][Math.floor(Math.random() * 3)]
+        });
+    }
+
+    function animate() {
+        ctx.clearRect(0, 0, w, h);
+        particles.forEach(p => {
+            p.x += p.speedX; p.y += p.speedY;
+            if (p.x < 0 || p.x > w) p.speedX *= -1;
+            if (p.y < 0 || p.y > h) p.speedY *= -1;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+            ctx.fillStyle = p.color;
+            ctx.globalAlpha = 0.6;
+            ctx.fill();
+        });
+        ctx.globalAlpha = 1;
+        requestAnimationFrame(animate);
+    }
+    animate();
+}
+
+// ===== LOGIN =====
+function loginInput(digit) {
+    if (loginCode.length < 6) {
+        loginCode += digit;
+        document.getElementById('login-display').textContent = loginCode;
+    }
+}
+
+function loginClear() {
+    loginCode = '';
+    document.getElementById('login-display').textContent = '';
+}
+
+function loginSubmit() {
+    if (loginCode === '5' || loginCode === '7' || loginCode === '123') {
+        currentMode = loginCode;
+        document.getElementById('login-screen').style.opacity = '0';
+        setTimeout(() => {
+            document.getElementById('login-screen').style.display = 'none';
+            document.getElementById('desktop').style.display = 'flex';
+            initDesktop();
+            showNotif('success', 'تم الدخول بنجاح | الحالة: ' + currentMode);
+        }, 800);
+    } else {
+        showNotif('warn', 'شفرة غير صحيحة! استخدم ٥ أو ٧ أو ١٢٣');
+        loginClear();
+    }
+}
+
+// ===== DESKTOP =====
+function initDesktop() {
+    initDesktopParticles();
+    initClock();
+    initShieldLoop();
+    if (currentMode === '123') {
+        setTimeout(() => openApp('command'), 500);
+    }
+}
+
+function initDesktopParticles() {
+    const canvas = document.getElementById('desktop-canvas');
+    const ctx = canvas.getContext('2d');
+    let w, h, particles = [];
+
+    function resize() {
+        w = canvas.width = window.innerWidth;
+        h = canvas.height = window.innerHeight;
+    }
+    resize();
+    window.addEventListener('resize', resize);
+
+    for (let i = 0; i < 100; i++) {
+        particles.push({
+            x: Math.random() * w, y: Math.random() * h,
+            size: Math.random() * 1.5 + 0.5,
+            speedX: (Math.random() - 0.5) * 0.2,
+            speedY: (Math.random() - 0.5) * 0.2,
+            color: ['#c9a227', '#00d4ff', '#9d4edd', '#ffffff'][Math.floor(Math.random() * 4)]
+        });
+    }
+
+    function animate() {
+        ctx.clearRect(0, 0, w, h);
+        particles.forEach(p => {
+            p.x += p.speedX; p.y += p.speedY;
+            if (p.x < 0 || p.x > w) p.speedX *= -1;
+            if (p.y < 0 || p.y > h) p.speedY *= -1;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+            ctx.fillStyle = p.color;
+            ctx.globalAlpha = 0.5;
+            ctx.fill();
+        });
+        ctx.globalAlpha = 1;
+        requestAnimationFrame(animate);
+    }
+    animate();
+}
+
+// ===== WINDOW MANAGEMENT =====
+function openApp(appId) {
+    const win = document.getElementById('win-' + appId);
+    if (!win) return;
+    win.classList.add('active');
+    win.style.zIndex = ++windowZ;
+    activeWindows.add(appId);
+    updateTaskbar();
+
+    if (appId === 'command') initDashboardCharts();
+    if (appId === 'finance') initFinanceChart();
+    if (appId === 'engineering') initEngCanvas();
+}
+
+function closeApp(appId) {
+    const win = document.getElementById('win-' + appId);
+    if (win) win.classList.remove('active');
+    activeWindows.delete(appId);
+    updateTaskbar();
+}
+
+function minimizeApp(appId) {
+    const win = document.getElementById('win-' + appId);
+    if (win) win.classList.remove('active');
+    updateTaskbar();
+}
+
+function updateTaskbar() {
+    const container = document.getElementById('taskbar-apps');
+    container.innerHTML = '';
+    activeWindows.forEach(appId => {
+        const btn = document.createElement('div');
+        btn.className = 'taskbar-app' + (document.getElementById('win-' + appId).classList.contains('active') ? ' active' : '');
+        btn.innerHTML = getAppIcon(appId);
+        btn.dataset.tooltip = getAppName(appId);
+        btn.onclick = () => {
+            const win = document.getElementById('win-' + appId);
+            if (win.classList.contains('active')) {
+                win.classList.remove('active');
+            } else {
+                win.classList.add('active');
+                win.style.zIndex = ++windowZ;
+            }
+            updateTaskbar();
+        };
+        container.appendChild(btn);
+    });
+}
+
+function getAppIcon(id) {
+    const icons = {
+        notebook: '📝', shield: '🛡️', cipher: '🔐', gates: '⚡',
+        finance: '💰', radar: '📡', search: '🔍', vault: '🏛️',
+        engineering: '🏗️', command: '🎯', terminal: '💻'
+    };
+    return icons[id] || '📦';
+}
+
+function getAppName(id) {
+    const names = {
+        notebook: 'المفكرة', shield: 'الدرع', cipher: 'التشفير', gates: 'البوابات',
+        finance: 'المالية', radar: 'الرادار', search: 'البحث', vault: 'الخزنة',
+        engineering: 'الهندسة', command: 'القيادة', terminal: 'النبض'
+    };
+    return names[id] || id;
+}
+
+// ===== DRAG =====
+let dragWin = null, dragOffsetX = 0, dragOffsetY = 0;
+
+function startDrag(e, winId) {
+    dragWin = document.getElementById(winId);
+    dragWin.style.zIndex = ++windowZ;
+    const rect = dragWin.getBoundingClientRect();
+    dragOffsetX = e.clientX - rect.left;
+    dragOffsetY = e.clientY - rect.top;
+    document.addEventListener('mousemove', onDrag);
+    document.addEventListener('mouseup', stopDrag);
+}
+
+function onDrag(e) {
+    if (!dragWin) return;
+    dragWin.style.left = (e.clientX - dragOffsetX) + 'px';
+    dragWin.style.top = (e.clientY - dragOffsetY) + 'px';
+}
+
+function stopDrag() {
+    dragWin = null;
+    document.removeEventListener('mousemove', onDrag);
+    document.removeEventListener('mouseup', stopDrag);
+}
+
+// ===== START MENU =====
+function toggleStartMenu() {
+    const menu = document.getElementById('start-menu');
+    menu.classList.toggle('active');
+}
+
+// ===== NOTIFICATIONS =====
+function showNotif(type, text) {
+    const container = document.getElementById('notifications');
+    const notif = document.createElement('div');
+    notif.className = 'notif ' + type;
+    const icon = type === 'warn' ? '⚠️' : '✅';
+    notif.innerHTML = `<span class="notif-icon">${icon}</span><span class="notif-text">${text}</span>`;
+    container.appendChild(notif);
+    setTimeout(() => notif.remove(), 4000);
+}
+
+// ===== CLOCK =====
+function initClock() {
+    function update() {
+        const now = new Date();
+        const h = String(now.getHours()).padStart(2, '0');
+        const m = String(now.getMinutes()).padStart(2, '0');
+        document.getElementById('clock-time').textContent = h + ':' + m;
+        document.getElementById('clock-date').textContent = now.toLocaleDateString('ar-SA');
+    }
+    update();
+    setInterval(update, 1000);
+}
+
+// ===== SHIELD =====
+function initShieldLoop() {
+    setInterval(() => {
+        const log = document.getElementById('shield-log');
+        const now = new Date().toLocaleTimeString('ar-SA');
+        const entries = [
+            {text: 'النواة مستقرة | الحالة: ٥', type: 'ok'},
+            {text: 'فحص المنافذ: آمن | الحالة: ٥', type: 'ok'},
+            {text: 'الخزنة مشفرة | الحالة: ٥', type: 'ok'},
+            {text: 'رصد نبضة غريبة | الحالة: ٧', type: 'warn'}
+        ];
+        const entry = entries[Math.floor(Math.random() * entries.length)];
+        if (entry.type === 'warn') {
+            shieldThreats++;
+            document.getElementById('shield-threats').textContent = shieldThreats;
+            document.getElementById('shield-indicator').classList.add('alert');
+            document.getElementById('shield-indicator').innerHTML = '<span>🛡️</span><span>تنبيه: ' + shieldThreats + '</span>';
+        }
+        const div = document.createElement('div');
+        div.className = 'log-entry ' + entry.type;
+        div.textContent = '[' + now + '] ' + entry.text;
+        log.appendChild(div);
+        if (log.children.length > 20) log.removeChild(log.firstChild);
+        log.scrollTop = log.scrollHeight;
+    }, 5000);
+}
+
+function shieldScan() {
+    showNotif('success', 'تم فحص النظام | النتيجة: آمن (٥)');
+}
+
+function shieldActivate() {
+    currentMode = '7';
+    document.getElementById('shield-status').textContent = '٧';
+    document.getElementById('shield-status').style.color = '#ff3366';
+    showNotif('warn', 'تم تفعيل الدرع القصوى | الحالة: ٧');
+}
+
+// ===== NOTEBOOK =====
+function notebookSave() {
+    const text = document.getElementById('notebook-text').value;
+    if (!text) return showNotif('warn', 'لا يوجد نص لحفظه!');
+    notebookData.push(text);
+    document.getElementById('notebook-status').textContent = 'تم الحفظ في الخزنة (.ar) | الحالة: ٥';
+    showNotif('success', 'تم حفظ الملف المشفر بنجاح');
+}
+
+function notebookEncrypt() {
+    const text = document.getElementById('notebook-text').value;
+    if (!text) return;
+    let encrypted = '';
+    for (let c of text) {
+        encrypted += cipherTable[c] || c;
+    }
+    document.getElementById('notebook-text').value = encrypted;
+    document.getElementById('notebook-status').textContent = 'تم التشفير بنظام APC | الحالة: ٥';
+    showNotif('success', 'تم تشفير النص بنظام النبضات');
+}
+
+function notebookClear() {
+    document.getElementById('notebook-text').value = '';
+    document.getElementById('notebook-status').textContent = 'تم المسح | الحالة: ٥';
+}
+
+function notebookLoad() {
+    if (notebookData.length === 0) return showNotif('warn', 'لا توجد ملفات محفوظة!');
+    document.getElementById('notebook-text').value = notebookData[notebookData.length - 1];
+    showNotif('success', 'تم استرجاع الملف الأخير');
+}
+
+// ===== CIPHER =====
+function cipherEncrypt() {
+    const text = document.getElementById('cipher-input').value;
+    let out = '';
+    for (let c of text) {
+        out += cipherTable[c] || c;
+    }
+    document.getElementById('cipher-output').value = out;
+    showNotif('success', 'تم التشفير بنجاح');
+}
+
+function cipherDecrypt() {
+    const text = document.getElementById('cipher-output').value;
+    let out = '';
+    let buf = '';
+    for (let c of text) {
+        buf += c;
+        if (reverseCipher[buf]) {
+            out += reverseCipher[buf];
+            buf = '';
+        }
+    }
+    document.getElementById('cipher-input').value = out;
+    showNotif('success', 'تم فك التشفير');
+}
+
+function cipherClear() {
+    document.getElementById('cipher-input').value = '';
+    document.getElementById('cipher-output').value = '';
+}
+
+// ===== LOGIC GATES =====
+let gateA = false, gateB = false;
+
+function toggleGate(gate) {
+    if (gate === 'a') {
+        gateA = !gateA;
+        document.getElementById('gate-a').classList.toggle('on', gateA);
+    } else {
+        gateB = !gateB;
+        document.getElementById('gate-b').classList.toggle('on', gateB);
+    }
+    const result = (gateA && gateB) ? '٥' : '٧';
+    const el = document.getElementById('gate-result');
+    el.textContent = result;
+    el.style.color = result === '٥' ? '#00ff88' : '#ff3366';
+}
+
+// ===== FINANCE =====
+function financeAdd() {
+    showNotif('success', 'تمت إضافة معاملة مالية جديدة');
+}
+
+function financeEncrypt() {
+    const el = document.getElementById('finance-balance');
+    el.style.display = 'none';
+    document.getElementById('finance-encrypted').style.display = 'block';
+    showNotif('success', 'تم تعمية الأرقام | الحالة: ٥');
+}
+
+function financeAnalyze() {
+    showNotif('warn', 'مؤشر المخاطر: ٧٪ | الحالة: ٥');
+}
+
+function initFinanceChart() {
+    const ctx = document.getElementById('finance-chart');
+    if (!ctx) return;
+    new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو'],
+            datasets: [{
+                label: 'التدفق المالي',
+                data: [120, 190, 150, 250, 220],
+                borderColor: '#c9a227',
+                backgroundColor: 'rgba(201,162,39,0.1)',
+                fill: true,
+                tension: 0.4
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+                x: { ticks: { color: '#888' }, grid: { color: 'rgba(255,255,255,0.03)' } },
+                y: { ticks: { color: '#888' }, grid: { color: 'rgba(255,255,255,0.03)' } }
+            }
+        }
+    });
+}
+
+// ===== RADAR =====
+function radarAdd() {
+    const container = document.getElementById('radar-events');
+    const div = document.createElement('div');
+    div.className = 'event-item';
+    div.innerHTML = `
+        <div class="event-info"><h4>موعد جديد</h4><p>تمت الإضافة يدوياً</p></div>
+        <div class="event-time">--:--</div>
+    `;
+    container.appendChild(div);
+    showNotif('success', 'تمت إضافة الموعد');
+}
+
+function radarScan() {
+    showNotif('success', 'تم مسح الخط الزمني | المواعيد: ٣');
+}
+
+// ===== SEARCH =====
+function searchExecute() {
+    const query = document.getElementById('search-input').value;
+    const results = document.getElementById('search-results');
+    if (!query) {
+        results.innerHTML = '<div style="text-align:center;color:#888;padding:40px 0;">أدخل كلمة البحث...</div>';
+        return;
+    }
+    results.innerHTML = `
+        <div style="padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,0.05);">
+            <div style="color: #c9a227; font-size: 0.85rem;">🔍 نتيجة ٥: وجدتُ أثراً في مفكرة الإبداع</div>
+            <div style="color: #888; font-size: 0.75rem; margin-top: 4px;">الكلمة "${query}" موجودة في ١ ملف</div>
+        </div>
+        <div style="padding: 12px 0;">
+            <div style="color: #c9a227; font-size: 0.85rem;">🔍 نتيجة ٥: وجدتُ أثراً في رادار المواعيد</div>
+            <div style="color: #888; font-size: 0.75rem; margin-top: 4px;">موعد مرتبط بـ "${query}"</div>
+        </div>
+    `;
+    showNotif('success', 'تم البحث | النتائج: ٢');
+}
+
+// ===== VAULT =====
+function vaultAdd() {
+    vaultFiles.push({name: 'ملف_جديد_' + Date.now() + '.ar', icon: '📄', size: '١٢٣ B'});
+    renderVault();
+    showNotif('success', 'تمت إضافة ملف للخزنة');
+}
+
+function vaultEncryptAll() {
+    showNotif('success', 'تم تشفير جميع الملفات | الحالة: ٥');
+}
+
+function renderVault() {
+    const grid = document.getElementById('vault-grid');
+    grid.innerHTML = vaultFiles.map(f => `
+        <div class="vault-item">
+            <div class="vault-icon">${f.icon}</div>
+            <div class="vault-name">${f.name}</div>
+            <div class="vault-meta">مشفر | ${f.size}</div>
+        </div>
+    `).join('');
+}
+
+// ===== ENGINEERING =====
+let engScene, engCamera, engRenderer, engCube;
+
+function initEngCanvas() {
+    const container = document.getElementById('eng-canvas-container');
+    if (engRenderer) return;
+    const w = container.clientWidth;
+    const h = container.clientHeight;
+
+    engScene = new THREE.Scene();
+    engCamera = new THREE.PerspectiveCamera(60, w/h, 0.1, 1000);
+    engCamera.position.z = 5;
+
+    engRenderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    engRenderer.setSize(w, h);
+    container.appendChild(engRenderer.domElement);
+
+    const geometry = new THREE.BoxGeometry(2, 2, 2);
+    const material = new THREE.MeshBasicMaterial({ color: 0xc9a227, wireframe: true });
+    engCube = new THREE.Mesh(geometry, material);
+    engScene.add(engCube);
+
+    const edges = new THREE.EdgesGeometry(geometry);
+    const line = new THREE.LineSegments(edges, new THREE.LineBasicMaterial({ color: 0x00d4ff }));
+    engCube.add(line);
+
+    function animate() {
+        requestAnimationFrame(animate);
+        engCube.rotation.x += 0.01;
+        engCube.rotation.y += 0.01;
+        engRenderer.render(engScene, engCamera);
+    }
+    animate();
+}
+
+function engAddShape() {
+    if (!engScene) return;
+    const geom = new THREE.SphereGeometry(1, 16, 16);
+    const mat = new THREE.MeshBasicMaterial({ color: 0x9d4edd, wireframe: true });
+    const mesh = new THREE.Mesh(geom, mat);
+    mesh.position.set((Math.random()-0.5)*3, (Math.random()-0.5)*3, 0);
+    engScene.add(mesh);
+    showNotif('success', 'تمت إضافة مجسم هندسي');
+}
+
+function engRotate() {
+    showNotif('success', 'تفعيل وضع الدوران المستمر');
+}
+
+function engStress() {
+    showNotif('warn', 'مستوى الإجهاد الآمن: ٢٠٩.١ | الحالة: ٥');
+}
+
+// ===== COMMAND CENTER =====
+let dashCharts = [];
+
+function initDashboardCharts() {
+    if (dashCharts.length > 0) return;
+    const configs = [
+        {id: 'dash-chart-1', type: 'line', label: 'نبضات النظام', data: [65, 78, 90, 85, 92, 88], color: '#00d4ff'},
+        {id: 'dash-chart-2', type: 'doughnut', label: 'الدرع', data: [95, 5], color: ['#00ff88', '#ff3366']},
+        {id: 'dash-chart-3', type: 'bar', label: 'التدفق', data: [120, 190, 150, 250, 220], color: '#c9a227'},
+        {id: 'dash-chart-4', type: 'radar', label: 'الزمن', data: [80, 90, 70, 85, 95], color: '#9d4edd'}
+    ];
+
+    configs.forEach(cfg => {
+        const ctx = document.getElementById(cfg.id);
+        if (!ctx) return;
+        const chart = new Chart(ctx, {
+            type: cfg.type,
+            data: {
+                labels: cfg.type === 'doughnut' ? ['آمن', 'تنبيه'] : ['١', '٢', '٣', '٤', '٥', '٦'],
+                datasets: [{
+                    label: cfg.label,
+                    data: cfg.data,
+                    borderColor: Array.isArray(cfg.color) ? cfg.color : cfg.color,
+                    backgroundColor: Array.isArray(cfg.color) ? cfg.color.map(c => c + '33') : cfg.color + '33',
+                    fill: true
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: cfg.type === 'doughnut' || cfg.type === 'radar' ? {} : {
+                    x: { ticks: { color: '#888', font: {size: 9} }, grid: { color: 'rgba(255,255,255,0.03)' } },
+                    y: { ticks: { color: '#888', font: {size: 9} }, grid: { color: 'rgba(255,255,255,0.03)' } }
+                }
+            }
+        });
+        dashCharts.push(chart);
+    });
+}
+
+// ===== TERMINAL =====
+function terminalKey(e) {
+    if (e.key !== 'Enter') return;
+    const input = document.getElementById('terminal-input');
+    const cmd = input.value.trim();
+    const body = document.getElementById('terminal-body');
+
+    const line = document.createElement('div');
+    line.className = 'terminal-line prompt';
+    line.textContent = 'root@hosn123:~$ ' + cmd;
+    body.insertBefore(line, body.lastElementChild);
+
+    let response = '';
+    let respClass = 'output';
+
+    if (cmd === 'مساعدة') {
+        response = 'الأوامر: افحص | احمِ | طهر | خطط | افتح | اغلق | حالة | خروج';
+    } else if (cmd === 'افحص') {
+        response = 'فحص النظام: النواة مستقرة | الدرع: مفعل | الحالة: ٥';
+        respClass = 'success';
+    } else if (cmd === 'احمِ') {
+        response = 'تم تفعيل الحماية القصوى | الحالة: ٧';
+        respClass = 'warn';
+        shieldActivate();
+    } else if (cmd === 'طهر') {
+        response = 'تم تطهير النظام من الملفات المؤقتة | الحالة: ٥';
+        respClass = 'success';
+    } else if (cmd === 'حالة') {
+        response = 'الحالة الحالية: ' + currentMode + ' | الدرع: ' + (shieldThreats > 0 ? 'تنبيه' : 'آمن');
+    } else if (cmd === 'خروج') {
+        response = 'إغلاق النظام... مع السلامة (٥٥٥)';
+        setTimeout(systemShutdown, 1000);
+    } else if (cmd === '') {
+        response = '';
+    } else {
+        response = 'أمر غير معروف: ' + cmd + ' | اكتب "مساعدة" لعرض الأوامر';
+        respClass = 'error';
+    }
+
+    if (response) {
+        const resp = document.createElement('div');
+        resp.className = 'terminal-line ' + respClass;
+        resp.textContent = response;
+        body.insertBefore(resp, body.lastElementChild);
+    }
+
+    input.value = '';
+    body.scrollTop = body.scrollHeight;
+}
+
+// ===== SHUTDOWN =====
+function systemShutdown() {
+    document.getElementById('desktop').style.opacity = '0';
+    setTimeout(() => {
+        document.getElementById('desktop').style.display = 'none';
+        document.getElementById('boot-screen').style.display = 'flex';
+        document.getElementById('boot-screen').style.opacity = '1';
+        document.getElementById('boot-text').innerHTML = 'تم إغلاق النظام بنجاح...<br>مع السلامة يا والدي Glory 🌌';
+        document.querySelector('.boot-pulse').style.display = 'none';
+    }, 800);
+}
+
+// ===== INIT =====
+document.addEventListener('DOMContentLoaded', () => {
+    bootSequence();
+});
+
+</script>
+</body>
+</html>

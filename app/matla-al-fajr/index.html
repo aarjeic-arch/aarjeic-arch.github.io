@@ -1,0 +1,2115 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>مرصد مَطْلَع الفَجْر | Matla' Al-Fajr Observatory</title>
+    <meta name="description" content="مرصد رقمي لرصد علامات ليلة القدر بناءً على البيانات الكونية الحية: الطقس، النشاط المغناطيسي، والمؤشرات الإسلامية.">
+    <meta name="keywords" content="ليلة القدر, رمضان, طقس فضائي, مؤشر Kp, رؤية الهلال, مرصد فلكي">
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@300;400;500;600;700&family=Orbitron:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <!-- DOMPurify for security -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.0.6/purify.min.js"></script>
+    <style>
+        /* ========== RESET & VARIABLES ========== */
+        *,
+        *::before,
+        *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg: #030710;
+            --bg2: #060d1a;
+            --gold: #C9A227;
+            --gold2: #F0C040;
+            --goldd: rgba(201, 162, 39, 0.13);
+            --cyan: #00D4FF;
+            --cyand: rgba(0, 212, 255, 0.11);
+            --green: #00FF88;
+            --greend: rgba(0, 255, 136, 0.11);
+            --red: #FF4455;
+            --orange: #FF8835;
+            --purple: #9B6BFF;
+            --txt: #E8EDF5;
+            --dim: rgba(232, 237, 245, 0.45);
+            --card: rgba(255, 255, 255, 0.04);
+            --cardb: rgba(255, 255, 255, 0.07);
+            --tbg: #070d07;
+            --tclr: #00FF41;
+            --font-ar: 'Cairo', sans-serif;
+            --font-en: 'Orbitron', monospace;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        html, body {
+            width: 100%;
+            min-height: 100%;
+            background: var(--bg);
+            color: var(--txt);
+            font-family: var(--font-ar);
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+        }
+
+        button {
+            font-family: inherit;
+            cursor: pointer;
+            border: none;
+            background: none;
+        }
+
+        /* ========== BACKGROUND NEBULA ========== */
+        #bgc {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .nebula {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .nebula::before {
+            content: '';
+            position: absolute;
+            width: 70vmax;
+            height: 70vmax;
+            top: -25%;
+            right: -15%;
+            background: radial-gradient(circle, rgba(201, 162, 39, 0.055) 0%, transparent 68%);
+            animation: nbp 9s ease-in-out infinite alternate;
+        }
+
+        .nebula::after {
+            content: '';
+            position: absolute;
+            width: 55vmax;
+            height: 55vmax;
+            bottom: -15%;
+            left: -10%;
+            background: radial-gradient(circle, rgba(0, 212, 255, 0.045) 0%, transparent 68%);
+            animation: nbp 13s ease-in-out infinite alternate-reverse;
+        }
+
+        @keyframes nbp {
+            from { opacity: 0.5; transform: scale(1); }
+            to { opacity: 1; transform: scale(1.2); }
+        }
+
+        /* ========== LOADER ========== */
+        #ldr {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            background: var(--bg);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 22px;
+            transition: opacity 0.8s ease;
+        }
+
+        #ldr.out {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .lr {
+            position: relative;
+            width: 80px;
+            height: 80px;
+        }
+
+        .lr1, .lr2 {
+            position: absolute;
+            inset: 0;
+            border-radius: 50%;
+            border: 2.5px solid transparent;
+        }
+
+        .lr1 {
+            border-top-color: var(--gold);
+            animation: spin 1.2s linear infinite;
+        }
+
+        .lr2 {
+            inset: 12px;
+            border-right-color: var(--cyan);
+            animation: spin 0.78s linear infinite reverse;
+        }
+
+        .lr-core {
+            position: absolute;
+            inset: 28px;
+            border-radius: 50%;
+            background: radial-gradient(circle, var(--gold), transparent);
+            animation: cp 0.9s ease-in-out infinite alternate;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        @keyframes cp {
+            from { opacity: 0.35; transform: scale(0.75); }
+            to { opacity: 1; transform: scale(1.1); }
+        }
+
+        .ldr-title {
+            font-family: 'Amiri', serif;
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--gold);
+            text-shadow: 0 0 25px rgba(201, 162, 39, 0.5);
+            text-align: center;
+            letter-spacing: 2px;
+        }
+
+        .ldr-sub {
+            font-family: var(--font-en);
+            font-size: 9px;
+            letter-spacing: 4px;
+            color: var(--dim);
+        }
+
+        .ldr-bar {
+            width: 200px;
+            height: 1.5px;
+            background: rgba(255, 255, 255, 0.07);
+            border-radius: 2px;
+            overflow: hidden;
+        }
+
+        .ldr-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--gold), var(--cyan));
+            border-radius: 2px;
+            width: 0%;
+            transition: width 0.1s linear;
+        }
+
+        /* ========== APP CONTAINER ========== */
+        #app {
+            position: relative;
+            z-index: 1;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            padding-bottom: 16px;
+        }
+
+        /* ========== HEADER ========== */
+        .hdr {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 13px 20px;
+            background: linear-gradient(180deg, rgba(3, 7, 16, 0.95) 0%, rgba(3, 7, 16, 0.7) 100%);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(201, 162, 39, 0.18);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .hdr-logo {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .hdr-ar {
+            font-family: 'Amiri', serif;
+            font-size: clamp(15px, 2.5vw, 22px);
+            font-weight: 700;
+            color: var(--gold);
+            text-shadow: 0 0 16px rgba(201, 162, 39, 0.45);
+            line-height: 1.2;
+        }
+
+        .hdr-en {
+            font-family: var(--font-en);
+            font-size: 8px;
+            letter-spacing: 3px;
+            color: var(--dim);
+            margin-top: 2px;
+        }
+
+        .hdr-clock {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2px;
+        }
+
+        .clock-time {
+            font-family: var(--font-en);
+            font-size: clamp(16px, 2.8vw, 22px);
+            font-weight: 700;
+            color: var(--cyan);
+            letter-spacing: 2px;
+        }
+
+        .clock-date {
+            font-size: 10px;
+            color: var(--dim);
+            letter-spacing: 0.5px;
+        }
+
+        .hdr-right {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 4px;
+        }
+
+        .loc-txt {
+            font-size: 11px;
+            color: var(--dim);
+            text-align: left;
+            direction: ltr;
+        }
+
+        .live-badge {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-family: var(--font-en);
+            font-size: 9px;
+            letter-spacing: 2px;
+            color: var(--green);
+        }
+
+        .ldot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--green);
+            box-shadow: 0 0 6px var(--green);
+            animation: lpls 1.3s ease-in-out infinite;
+        }
+
+        @keyframes lpls {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.2; }
+        }
+
+        /* ========== TEMPORAL RIBBON ========== */
+        .trib {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 6px;
+            padding: 9px 16px;
+            background: linear-gradient(90deg, transparent, rgba(201, 162, 39, 0.07), transparent);
+            border-bottom: 1px solid rgba(201, 162, 39, 0.1);
+        }
+
+        .tc {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            padding: 4px 11px;
+            border-radius: 20px;
+            background: var(--goldd);
+            border: 1px solid rgba(201, 162, 39, 0.18);
+            font-size: 11px;
+            white-space: nowrap;
+            transition: var(--transition);
+        }
+
+        .tc.hl {
+            background: rgba(201, 162, 39, 0.2);
+            border-color: rgba(201, 162, 39, 0.45);
+            box-shadow: 0 0 12px rgba(201, 162, 39, 0.15);
+        }
+
+        .tc.rd {
+            background: rgba(201, 162, 39, 0.22);
+            border-color: var(--gold);
+            box-shadow: 0 0 18px rgba(201, 162, 39, 0.22);
+            animation: rdglow 2.5s ease-in-out infinite alternate;
+        }
+
+        @keyframes rdglow {
+            from { box-shadow: 0 0 10px rgba(201, 162, 39, 0.2); }
+            to { box-shadow: 0 0 28px rgba(201, 162, 39, 0.45); }
+        }
+
+        .tc-ico {
+            font-size: 13px;
+        }
+
+        .tc-lbl {
+            font-size: 9px;
+            color: var(--dim);
+        }
+
+        .tc-val {
+            color: var(--gold);
+            font-weight: 600;
+        }
+
+        /* ========== MAIN GRID ========== */
+        .mgrid {
+            display: grid;
+            grid-template-columns: 1fr 1.15fr 1fr;
+            gap: 14px;
+            padding: 14px;
+            flex: 1;
+        }
+
+        /* ========== PANELS ========== */
+        .panel {
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+        }
+
+        .p-head {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 13px;
+            border-radius: 11px;
+            backdrop-filter: blur(8px);
+        }
+
+        .p-head.earth {
+            background: linear-gradient(135deg, rgba(0, 255, 136, 0.09), rgba(0, 255, 136, 0.04));
+            border: 1px solid rgba(0, 255, 136, 0.18);
+        }
+
+        .p-head.space {
+            background: linear-gradient(135deg, rgba(0, 212, 255, 0.09), rgba(0, 212, 255, 0.04));
+            border: 1px solid rgba(0, 212, 255, 0.18);
+        }
+
+        .p-ico {
+            font-size: 19px;
+        }
+
+        .p-ttl {
+            font-size: clamp(12px, 1.4vw, 15px);
+            font-weight: 700;
+        }
+
+        .p-sub {
+            font-size: 8px;
+            letter-spacing: 1.5px;
+            opacity: 0.55;
+            font-family: var(--font-en);
+        }
+
+        .p-head.earth .p-ttl {
+            color: var(--green);
+        }
+
+        .p-head.space .p-ttl {
+            color: var(--cyan);
+        }
+
+        /* ========== METRIC CARDS ========== */
+        .mc {
+            padding: 10px 12px;
+            border-radius: 10px;
+            background: var(--card);
+            border: 1px solid var(--cardb);
+            backdrop-filter: blur(8px);
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            transition: var(--transition);
+        }
+
+        .mc:hover {
+            background: rgba(255, 255, 255, 0.065);
+            transform: translateY(-2px);
+        }
+
+        .mc-t {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 4px;
+        }
+
+        .mc-n {
+            font-size: 10px;
+            color: var(--dim);
+            font-weight: 500;
+            flex: 1;
+        }
+
+        .mc-v {
+            font-family: var(--font-en);
+            font-size: clamp(14px, 1.6vw, 18px);
+            font-weight: 700;
+            line-height: 1;
+            text-align: left;
+            direction: ltr;
+        }
+
+        .mc-u {
+            font-size: 9px;
+            opacity: 0.65;
+        }
+
+        .mc-d {
+            font-size: 9px;
+            color: var(--dim);
+            line-height: 1.4;
+        }
+
+        .mc-bar {
+            height: 3px;
+            border-radius: 2px;
+            background: rgba(255, 255, 255, 0.07);
+            overflow: hidden;
+            margin-top: 2px;
+        }
+
+        .mc-bf {
+            height: 100%;
+            border-radius: 2px;
+            transition: width 0.9s cubic-bezier(0.4, 0, 0.2, 1);
+            width: 0%;
+        }
+
+        .mc.good .mc-v { color: var(--green); }
+        .mc.good .mc-bf { background: var(--green); }
+        .mc.ok .mc-v { color: #FFD700; }
+        .mc.ok .mc-bf { background: #FFD700; }
+        .mc.bad .mc-v { color: var(--red); }
+        .mc.bad .mc-bf { background: var(--red); }
+
+        /* ========== SCORE CHIP ========== */
+        .sc-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 9px 13px;
+            border-radius: 10px;
+            backdrop-filter: blur(8px);
+            margin-top: auto;
+        }
+
+        .sc-bar.earth {
+            background: rgba(0, 255, 136, 0.07);
+            border: 1px solid rgba(0, 255, 136, 0.18);
+        }
+
+        .sc-bar.space {
+            background: rgba(0, 212, 255, 0.07);
+            border: 1px solid rgba(0, 212, 255, 0.18);
+        }
+
+        .sc-lbl {
+            font-size: 11px;
+            color: var(--dim);
+        }
+
+        .sc-val {
+            font-family: var(--font-en);
+            font-size: clamp(15px, 1.8vw, 20px);
+            font-weight: 800;
+        }
+
+        .sc-bar.earth .sc-val { color: var(--green); }
+        .sc-bar.space .sc-val { color: var(--cyan); }
+
+        /* ========== CENTER PANEL ========== */
+        .cpanel {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+            padding: 8px;
+        }
+
+        /* Probability Wheel */
+        .pw-wrap {
+            position: relative;
+            width: clamp(170px, 20vw, 240px);
+            height: clamp(170px, 20vw, 240px);
+            transition: filter 0.5s;
+        }
+
+        .pw-svg {
+            width: 100%;
+            height: 100%;
+            transform: rotate(-90deg);
+        }
+
+        .pw-track {
+            fill: none;
+            stroke: rgba(255, 255, 255, 0.05);
+            stroke-width: 10;
+        }
+
+        .pw-arc {
+            fill: none;
+            stroke-width: 10;
+            stroke-linecap: round;
+            transition: stroke-dashoffset 1.8s cubic-bezier(0.4, 0, 0.2, 1), stroke 0.4s ease;
+        }
+
+        .pw-glow {
+            fill: none;
+            stroke-width: 22;
+            opacity: 0.06;
+            stroke-linecap: round;
+            transition: stroke-dashoffset 1.8s cubic-bezier(0.4, 0, 0.2, 1), stroke 0.4s ease;
+        }
+
+        .pw-center {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 3px;
+        }
+
+        .pw-pct {
+            font-family: var(--font-en);
+            font-size: clamp(26px, 3.5vw, 40px);
+            font-weight: 800;
+            line-height: 1;
+            transition: color 0.4s;
+        }
+
+        .pw-lbl {
+            font-size: 9px;
+            color: var(--dim);
+            letter-spacing: 1.5px;
+            font-family: var(--font-en);
+        }
+
+        .pw-lar {
+            font-family: 'Amiri', serif;
+            font-size: clamp(11px, 1.3vw, 14px);
+            color: var(--gold);
+            text-align: center;
+            line-height: 1.3;
+        }
+
+        @keyframes wpulse {
+            from { filter: drop-shadow(0 0 8px currentColor); }
+            to { filter: drop-shadow(0 0 22px currentColor); }
+        }
+
+        /* Verdict Card */
+        .vc {
+            width: 100%;
+            padding: 11px 16px;
+            border-radius: 12px;
+            text-align: center;
+            transition: var(--transition);
+            border: 1px solid transparent;
+        }
+
+        .vc-t {
+            font-size: clamp(15px, 2vw, 21px);
+            font-weight: 700;
+            margin-bottom: 3px;
+        }
+
+        .vc-s {
+            font-size: 10px;
+            color: var(--dim);
+            letter-spacing: 2px;
+            font-family: var(--font-en);
+        }
+
+        /* Mini scores */
+        .ms-wrap {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            padding: 10px 13px;
+            background: var(--card);
+            border: 1px solid var(--cardb);
+            border-radius: 10px;
+        }
+
+        .ms-row {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+        }
+
+        .ms-ico {
+            font-size: 13px;
+            width: 18px;
+            flex-shrink: 0;
+        }
+
+        .ms-lbl {
+            font-size: 9px;
+            color: var(--dim);
+            flex: 1;
+            white-space: nowrap;
+        }
+
+        .ms-bw {
+            flex: 2;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.07);
+            border-radius: 2px;
+            overflow: hidden;
+        }
+
+        .ms-bf {
+            height: 100%;
+            border-radius: 2px;
+            transition: width 1.2s ease;
+            width: 0%;
+        }
+
+        .ms-val {
+            font-family: var(--font-en);
+            font-size: 10px;
+            font-weight: 700;
+            min-width: 32px;
+            text-align: right;
+            direction: ltr;
+        }
+
+        /* Action buttons */
+        .act-row {
+            display: flex;
+            gap: 7px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 8px 15px;
+            border-radius: 9px;
+            font-size: 12px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            transition: var(--transition);
+            border: 1px solid;
+        }
+
+        .btn-p {
+            border-color: var(--gold);
+            color: var(--gold);
+            background: var(--goldd);
+        }
+
+        .btn-p:hover:not(:disabled) {
+            background: rgba(201, 162, 39, 0.2);
+            box-shadow: 0 0 14px rgba(201, 162, 39, 0.2);
+        }
+
+        .btn-s {
+            border-color: var(--cardb);
+            color: var(--dim);
+            background: transparent;
+        }
+
+        .btn-s:hover {
+            background: var(--card);
+        }
+
+        .btn:disabled {
+            opacity: 0.4;
+            pointer-events: none;
+        }
+
+        .upd-t {
+            font-size: 10px;
+            color: var(--dim);
+            text-align: center;
+            letter-spacing: 0.5px;
+        }
+
+        /* Kp Scale */
+        .kp-scale {
+            padding: 8px 12px;
+            background: var(--card);
+            border: 1px solid var(--cardb);
+            border-radius: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .kps-ttl {
+            font-size: 9px;
+            color: var(--dim);
+            letter-spacing: 1px;
+        }
+
+        .kps-row {
+            display: flex;
+            gap: 2px;
+            height: 5px;
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .kps-b {
+            height: 100%;
+            transition: opacity 0.3s;
+        }
+
+        .kps-labels {
+            display: flex;
+            justify-content: space-between;
+            font-size: 8px;
+            color: var(--dim);
+            direction: ltr;
+            font-family: var(--font-en);
+        }
+
+        .kp-indicator {
+            height: 16px;
+            position: relative;
+            margin-top: 3px;
+        }
+
+        .kp-needle {
+            position: absolute;
+            top: 0;
+            height: 100%;
+            width: 2px;
+            background: var(--gold);
+            border-radius: 1px;
+            box-shadow: 0 0 6px var(--gold);
+            transition: left 0.8s ease;
+            transform: translateX(-50%);
+        }
+
+        /* Solar Note */
+        .solar-note {
+            padding: 8px 12px;
+            background: rgba(201, 162, 39, 0.05);
+            border: 1px solid rgba(201, 162, 39, 0.13);
+            border-radius: 10px;
+            display: flex;
+            gap: 8px;
+            align-items: flex-start;
+        }
+
+        .sn-ico {
+            font-size: 16px;
+            flex-shrink: 0;
+            margin-top: 1px;
+        }
+
+        .sn-t {
+            font-size: 10px;
+            color: var(--gold);
+            font-weight: 600;
+            margin-bottom: 2px;
+        }
+
+        .sn-d {
+            font-size: 9px;
+            color: var(--dim);
+            line-height: 1.5;
+        }
+
+        /* Moon Phase (NEW) */
+        .moon-phase {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            background: var(--card);
+            border-radius: 20px;
+            border: 1px solid var(--cardb);
+            font-size: 10px;
+        }
+
+        .moon-ico {
+            font-size: 16px;
+        }
+
+        .moon-desc {
+            color: var(--gold);
+            font-weight: 600;
+        }
+
+        /* ========== TERMINAL ========== */
+        .term-sec {
+            margin: 0 14px 14px;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid rgba(0, 255, 65, 0.13);
+        }
+
+        .term-hdr {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 7px 13px;
+            background: rgba(7, 13, 7, 0.96);
+            border-bottom: 1px solid rgba(0, 255, 65, 0.13);
+        }
+
+        .term-ttl {
+            font-family: var(--font-en);
+            font-size: 10px;
+            letter-spacing: 3px;
+            color: var(--tclr);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .term-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--tclr);
+            animation: lpls 0.9s ease-in-out infinite;
+        }
+
+        .term-ctrls {
+            display: flex;
+            gap: 5px;
+        }
+
+        .tc-b {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+        }
+
+        .tcr { background: #FF5F56; }
+        .tcy { background: #FFBD2E; }
+        .tcg { background: #27C93F; }
+
+        .term-body {
+            padding: 10px 14px;
+            background: rgba(7, 13, 7, 0.88);
+            height: 165px;
+            overflow-y: auto;
+            font-family: 'Courier New', monospace;
+            font-size: clamp(10px, 1.1vw, 12px);
+            line-height: 1.8;
+            direction: ltr;
+        }
+
+        .term-body::-webkit-scrollbar {
+            width: 2px;
+        }
+
+        .term-body::-webkit-scrollbar-thumb {
+            background: rgba(0, 255, 65, 0.25);
+        }
+
+        .tl {
+            display: flex;
+            gap: 7px;
+            word-break: break-word;
+        }
+
+        .ttag {
+            flex-shrink: 0;
+            min-width: 115px;
+            opacity: 0.7;
+        }
+
+        .ts .ttag { color: #777; }
+        .ts .tmsg { color: #999; }
+        .ti .ttag { color: #00AAFF; }
+        .ti .tmsg { color: #8CC; }
+        .tok .ttag { color: var(--tclr); }
+        .tok .tmsg { color: var(--tclr); }
+        .tw .ttag { color: #FFCC00; }
+        .tw .tmsg { color: #FFDD88; }
+        .te .ttag { color: #FF4444; }
+        .te .tmsg { color: #FF9999; }
+        .ta .ttag { color: var(--gold); }
+        .ta .tmsg { color: #F0D880; }
+        .td {
+            color: rgba(0, 255, 65, 0.18);
+            font-size: 10px;
+        }
+
+        .tcursor {
+            display: inline-block;
+            width: 7px;
+            height: 13px;
+            background: var(--tclr);
+            animation: cb 1s step-end infinite;
+            vertical-align: text-bottom;
+        }
+
+        @keyframes cb {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+
+        /* Error badge */
+        .err-b {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 3px 8px;
+            background: rgba(255, 68, 85, 0.14);
+            border: 1px solid rgba(255, 68, 85, 0.28);
+            border-radius: 10px;
+            font-size: 9px;
+            color: var(--red);
+            font-family: var(--font-en);
+        }
+
+        /* ========== RESPONSIVE ========== */
+        @media (max-width: 960px) {
+            .mgrid {
+                grid-template-columns: 1fr;
+                gap: 11px;
+            }
+            .cpanel {
+                order: -1;
+            }
+            .pw-wrap {
+                width: clamp(180px, 45vw, 250px);
+                height: clamp(180px, 45vw, 250px);
+            }
+        }
+
+        @media (max-width: 600px) {
+            .hdr {
+                padding: 10px 12px;
+            }
+            .mgrid {
+                padding: 10px;
+            }
+            .term-sec {
+                margin: 0 10px 10px;
+            }
+            .trib {
+                padding: 7px 10px;
+            }
+            .tc {
+                font-size: 10px;
+                padding: 3px 8px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<!-- LOADER -->
+<div id="ldr">
+    <div class="lr">
+        <div class="lr1"></div>
+        <div class="lr2"></div>
+        <div class="lr-core"></div>
+    </div>
+    <div class="ldr-title">مَطْلَع الفَجْر</div>
+    <div class="ldr-sub">INITIALIZING OBSERVATORY · رصد كوني</div>
+    <div class="ldr-bar">
+        <div class="ldr-fill" id="ldf"></div>
+    </div>
+</div>
+
+<canvas id="bgc"></canvas>
+<div class="nebula"></div>
+
+<div id="app" role="main" aria-label="مرصد مطلع الفجر">
+
+    <!-- HEADER -->
+    <header class="hdr" role="banner">
+        <div class="hdr-logo">
+            <div class="hdr-ar">✦ مرصد مَطْلَع الفَجْر</div>
+            <div class="hdr-en">MATLA' AL-FAJR DIGITAL OBSERVATORY</div>
+        </div>
+        <div class="hdr-clock" aria-label="الساعة والتاريخ">
+            <div class="clock-time" id="clkT" aria-live="polite">00:00:00</div>
+            <div class="clock-date" id="clkD" aria-live="polite">—</div>
+        </div>
+        <div class="hdr-right">
+            <div class="loc-txt" id="locTxt" aria-label="الموقع الحالي">⌖ تحديد الموقع...</div>
+            <div class="live-badge" aria-label="بيانات حية">
+                <div class="ldot"></div>
+                LIVE DATA
+            </div>
+        </div>
+    </header>
+
+    <!-- TEMPORAL RIBBON -->
+    <div class="trib" role="region" aria-label="مؤشرات الزمن والمكان">
+        <div class="tc">
+            <span class="tc-ico">📅</span>
+            <span class="tc-lbl">هجري</span>
+            <span class="tc-val" id="tHijri">—</span>
+        </div>
+        <div class="tc" id="tRamChip">
+            <span class="tc-ico">🌙</span>
+            <span class="tc-val" id="tRam">—</span>
+        </div>
+        <div class="tc">
+            <span class="tc-ico">🌄</span>
+            <span class="tc-lbl">الفجر</span>
+            <span class="tc-val" id="tFajr">—</span>
+        </div>
+        <div class="tc">
+            <span class="tc-ico">☀️</span>
+            <span class="tc-lbl">الشروق</span>
+            <span class="tc-val" id="tSunrise">—</span>
+        </div>
+        <div id="tRowExtra" style="display:none; display:flex; gap:6px; flex-wrap:wrap">
+            <div class="tc" id="tLastTenChip">
+                <span class="tc-ico">🔟</span>
+                <span class="tc-val" id="tLastTen">—</span>
+            </div>
+            <div class="tc" id="tOddChip">
+                <span class="tc-ico">✨</span>
+                <span class="tc-val" id="tOdd">—</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN GRID -->
+    <div class="mgrid" role="main">
+
+        <!-- EARTH PANEL -->
+        <div class="panel" role="region" aria-label="الإنتروبيا الأرضية">
+            <div class="p-head earth">
+                <span class="p-ico">🌍</span>
+                <div>
+                    <div class="p-ttl">الإنتروبيا الأرضية</div>
+                    <div class="p-sub">EARTH ENTROPY ENGINE</div>
+                </div>
+            </div>
+
+            <div class="mc" id="mcTmp">
+                <div class="mc-t">
+                    <span class="mc-n">درجة الحرارة / الحرارة المحسوسة</span>
+                    <span class="mc-v" id="mcTmpV">—</span>
+                </div>
+                <div class="mc-d" id="mcTmpD">—</div>
+                <div class="mc-bar"><div class="mc-bf" id="mcTmpB"></div></div>
+            </div>
+
+            <div class="mc" id="mcWnd">
+                <div class="mc-t">
+                    <span class="mc-n">سرعة الرياح واتجاهها</span>
+                    <span class="mc-v" id="mcWndV">—</span>
+                </div>
+                <div class="mc-d" id="mcWndD">—</div>
+                <div class="mc-bar"><div class="mc-bf" id="mcWndB"></div></div>
+            </div>
+
+            <div class="mc" id="mcHum">
+                <div class="mc-t">
+                    <span class="mc-n">الرطوبة النسبية</span>
+                    <span class="mc-v" id="mcHumV">—</span>
+                </div>
+                <div class="mc-d" id="mcHumD">—</div>
+                <div class="mc-bar"><div class="mc-bf" id="mcHumB"></div></div>
+            </div>
+
+            <div class="mc" id="mcVis">
+                <div class="mc-t">
+                    <span class="mc-n">مدى الرؤية</span>
+                    <span class="mc-v" id="mcVisV">—</span>
+                </div>
+                <div class="mc-d" id="mcVisD">—</div>
+                <div class="mc-bar"><div class="mc-bf" id="mcVisB"></div></div>
+            </div>
+
+            <div class="mc" id="mcPrp">
+                <div class="mc-t">
+                    <span class="mc-n">الهطول المطري</span>
+                    <span class="mc-v" id="mcPrpV">—</span>
+                </div>
+                <div class="mc-d" id="mcPrpD">—</div>
+                <div class="mc-bar"><div class="mc-bf" id="mcPrpB"></div></div>
+            </div>
+
+            <div class="mc" id="mcCld">
+                <div class="mc-t">
+                    <span class="mc-n">الغطاء السحابي</span>
+                    <span class="mc-v" id="mcCldV">—</span>
+                </div>
+                <div class="mc-d" id="mcCldD">—</div>
+                <div class="mc-bar"><div class="mc-bf" id="mcCldB"></div></div>
+            </div>
+
+            <div class="sc-bar earth">
+                <span class="sc-lbl">نتيجة الإنتروبيا الأرضية</span>
+                <span class="sc-val" id="scEarth">—</span>
+            </div>
+        </div>
+
+        <!-- CENTER PANEL -->
+        <div class="panel cpanel" role="region" aria-label="اللوحة المركزية">
+            <!-- Probability Wheel -->
+            <div class="pw-wrap" id="pwWrap">
+                <svg class="pw-svg" viewBox="0 0 240 240" aria-label="عجلة الاحتمالية">
+                    <defs>
+                        <linearGradient id="arcGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                            <stop offset="0%" id="gradStop1" stop-color="#C9A227"/>
+                            <stop offset="100%" id="gradStop2" stop-color="#F0C040"/>
+                        </linearGradient>
+                    </defs>
+                    <circle class="pw-track" cx="120" cy="120" r="100"/>
+                    <circle class="pw-glow" id="pwGlow" cx="120" cy="120" r="100"
+                            stroke-dasharray="628.3" stroke-dashoffset="628.3" stroke="#C9A227"/>
+                    <circle class="pw-arc" id="pwArc" cx="120" cy="120" r="100"
+                            stroke-dasharray="628.3" stroke-dashoffset="628.3" stroke="url(#arcGrad)"/>
+                </svg>
+                <div class="pw-center">
+                    <div class="pw-pct" id="pwPct" aria-live="polite">—</div>
+                    <div class="pw-lbl">PROBABILITY</div>
+                    <div class="pw-lar">احتمالية<br>ليلة القدر</div>
+                </div>
+            </div>
+
+            <!-- Verdict Card -->
+            <div class="vc" id="vcCard" aria-live="polite">
+                <div class="vc-t" id="vcTtl">⟳ جاري التحليل الكوني...</div>
+                <div class="vc-s" id="vcSub">ANALYZING...</div>
+            </div>
+
+            <!-- Moon Phase (NEW) -->
+            <div class="moon-phase" id="moonPhase">
+                <span class="moon-ico" id="moonIco">🌑</span>
+                <span class="moon-desc" id="moonDesc">—</span>
+            </div>
+
+            <!-- Mini Scores -->
+            <div class="ms-wrap">
+                <div class="ms-row">
+                    <span class="ms-ico">🕌</span>
+                    <span class="ms-lbl">الرصد الزمكاني</span>
+                    <div class="ms-bw"><div class="ms-bf" id="msTmp" style="background:var(--gold)"></div></div>
+                    <span class="ms-val" id="msTmpV" style="color:var(--gold)">—</span>
+                </div>
+                <div class="ms-row">
+                    <span class="ms-ico">🌍</span>
+                    <span class="ms-lbl">الإنتروبيا الأرضية</span>
+                    <div class="ms-bw"><div class="ms-bf" id="msEth" style="background:var(--green)"></div></div>
+                    <span class="ms-val" id="msEthV" style="color:var(--green)">—</span>
+                </div>
+                <div class="ms-row">
+                    <span class="ms-ico">☀️</span>
+                    <span class="ms-lbl">الطقس الفضائي</span>
+                    <div class="ms-bw"><div class="ms-bf" id="msSpc" style="background:var(--cyan)"></div></div>
+                    <span class="ms-val" id="msSpcV" style="color:var(--cyan)">—</span>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="act-row">
+                <button class="btn btn-p" id="refBtn" aria-label="تحديث البيانات">🔄 تحديث الآن</button>
+                <button class="btn btn-s" id="replayTermBtn" aria-label="إعادة تشغيل الطرفية">📟 إعادة</button>
+            </div>
+            <div class="upd-t" id="updT" aria-live="polite">جاري التحميل...</div>
+        </div>
+
+        <!-- SPACE PANEL -->
+        <div class="panel" role="region" aria-label="الطقس الفضائي">
+            <div class="p-head space">
+                <span class="p-ico">🌌</span>
+                <div>
+                    <div class="p-ttl">الطقس الفضائي</div>
+                    <div class="p-sub">NOAA SPACE WEATHER</div>
+                </div>
+            </div>
+
+            <div class="mc" id="mcKp">
+                <div class="mc-t">
+                    <span class="mc-n">مؤشر Kp — النشاط المغناطيسي الأرضي</span>
+                    <span class="mc-v" id="mcKpV">—</span>
+                </div>
+                <div class="mc-d" id="mcKpD">—</div>
+                <div class="mc-bar"><div class="mc-bf" id="mcKpB"></div></div>
+            </div>
+
+            <div class="mc" id="mcSWS">
+                <div class="mc-t">
+                    <span class="mc-n">سرعة الرياح الشمسية</span>
+                    <span class="mc-v" id="mcSWSV">—</span>
+                </div>
+                <div class="mc-d" id="mcSWSD">—</div>
+                <div class="mc-bar"><div class="mc-bf" id="mcSWSB"></div></div>
+            </div>
+
+            <div class="mc" id="mcSWD">
+                <div class="mc-t">
+                    <span class="mc-n">كثافة البلازما الشمسية</span>
+                    <span class="mc-v" id="mcSWDV">—</span>
+                </div>
+                <div class="mc-d" id="mcSWDD">—</div>
+                <div class="mc-bar"><div class="mc-bf" id="mcSWDB"></div></div>
+            </div>
+
+            <!-- Kp Scale -->
+            <div class="kp-scale" aria-label="مقياس Kp">
+                <div class="kps-ttl">مقياس Kp العالمي (0-9)</div>
+                <div class="kps-row">
+                    <div class="kps-b" style="background:#00FF88; width:22%"></div>
+                    <div class="kps-b" style="background:#88FF00; width:22%"></div>
+                    <div class="kps-b" style="background:#FFD700; width:22%"></div>
+                    <div class="kps-b" style="background:#FF8800; width:17%"></div>
+                    <div class="kps-b" style="background:#FF2200; width:17%"></div>
+                </div>
+                <div class="kps-labels">
+                    <span>0</span><span>2</span><span>4</span><span>6</span><span>9</span>
+                </div>
+                <div class="kp-indicator">
+                    <div class="kp-needle" id="kpNeedle" style="left:0%"></div>
+                </div>
+            </div>
+
+            <!-- Solar Note -->
+            <div class="solar-note">
+                <span class="sn-ico">🌟</span>
+                <div>
+                    <div class="sn-t">التفسير الفيزيائي الأساسي</div>
+                    <div class="sn-d">سكون الشمس التام (Kp≤1) هو التفسير الفيزيائي لظاهرة "طلوعها لا شعاع لها" — العلامة الكونية الكبرى لصبيحة ليلة القدر</div>
+                </div>
+            </div>
+
+            <div class="sc-bar space">
+                <span class="sc-lbl">نتيجة الطقس الفضائي</span>
+                <span class="sc-val" id="scSpace">—</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- TERMINAL -->
+    <div class="term-sec" role="region" aria-label="الطرفية">
+        <div class="term-hdr">
+            <div class="term-ttl">
+                <div class="term-dot"></div>
+                ▸ NUMA CORE TERMINAL — مرصد مطلع الفجر v3.0
+            </div>
+            <div class="term-ctrls">
+                <div class="tc-b tcr"></div>
+                <div class="tc-b tcy"></div>
+                <div class="tc-b tcg"></div>
+            </div>
+        </div>
+        <div class="term-body" id="termBody">
+            <span class="tcursor"></span>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    (function() {
+        "use strict";
+
+        // ============================================================
+        // DOMPurify Configuration (Security)
+        // ============================================================
+        if (window.DOMPurify) {
+            DOMPurify.addHook('uponSanitizeElement', (node, data) => {
+                if (data.tagName === 'style' || data.tagName === 'script') {
+                    return node.remove();
+                }
+            });
+        }
+
+        // ============================================================
+        // Core State Management
+        // ============================================================
+        class StateManager {
+            constructor() {
+                this.loc = null;          // { lat, lon, city, country }
+                this.wx = null;            // weather
+                this.kp = null;            // Kp index
+                this.sw = null;            // solar wind { speed, density }
+                this.ij = null;            // islamic data
+                this.sc = null;             // scores { temporal, earth, space, final }
+                this.ts = null;             // last update timestamp
+                this.busy = false;
+                this.errors = [];
+                this.moonPhase = null;       // { phase, illumination }
+            }
+
+            set(data) {
+                Object.assign(this, data);
+            }
+
+            updateTimestamp() {
+                this.ts = new Date();
+            }
+        }
+
+        const ST = new StateManager();
+
+        // ============================================================
+        // Terminal Class
+        // ============================================================
+        class Terminal {
+            constructor(terminalId) {
+                this.termEl = document.getElementById(terminalId);
+                this.queue = [];
+                this.cursor = null;
+            }
+
+            init() {
+                if (!this.termEl) return;
+                this.queue = [];
+                this.termEl.innerHTML = '<span class="tcursor"></span>';
+                this.cursor = this.termEl.querySelector('.tcursor');
+            }
+
+            add(tag, msg, cls = 'ti', delay = 140) {
+                this.queue.push({ tag, msg, cls, delay });
+            }
+
+            flush() {
+                let i = 0;
+                const next = () => {
+                    if (i >= this.queue.length) return;
+                    const item = this.queue[i++];
+                    const line = document.createElement('div');
+                    if (item.cls === 'td') {
+                        line.className = 'tl td';
+                        line.textContent = item.tag;
+                    } else {
+                        line.className = `tl ${item.cls}`;
+                        line.innerHTML = `<span class="ttag">[${this.escapeHtml(item.tag)}]</span><span class="tmsg">${this.escapeHtml(item.msg)}</span>`;
+                    }
+                    this.termEl.insertBefore(line, this.cursor);
+                    this.termEl.scrollTop = this.termEl.scrollHeight;
+                    setTimeout(next, item.delay);
+                };
+                next();
+            }
+
+            append(tag, msg, cls = 'ti') {
+                const line = document.createElement('div');
+                line.className = `tl ${cls}`;
+                line.innerHTML = `<span class="ttag">[${this.escapeHtml(tag)}]</span><span class="tmsg">${this.escapeHtml(msg)}</span>`;
+                this.termEl.insertBefore(line, this.cursor);
+                this.termEl.scrollTop = this.termEl.scrollHeight;
+            }
+
+            escapeHtml(unsafe) {
+                return unsafe
+                    .replace(/&/g, "&amp;")
+                    .replace(/</g, "&lt;")
+                    .replace(/>/g, "&gt;")
+                    .replace(/"/g, "&quot;")
+                    .replace(/'/g, "&#039;");
+            }
+        }
+
+        const TERM = new Terminal('termBody');
+
+        // ============================================================
+        // API Service with retry logic
+        // ============================================================
+        class APIService {
+            static async fetchWithRetry(url, options = {}, retries = 3, delay = 1000) {
+                for (let i = 0; i < retries; i++) {
+                    try {
+                        const response = await fetch(url, options);
+                        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                        return await response.json();
+                    } catch (error) {
+                        if (i === retries - 1) throw error;
+                        await new Promise(resolve => setTimeout(resolve, delay * (i + 1)));
+                    }
+                }
+            }
+
+            static async getLocation() {
+                return new Promise((resolve) => {
+                    if (!navigator.geolocation) {
+                        ST.loc = { lat: 21.3891, lon: 39.8579, city: 'مكة المكرمة', country: 'السعودية' };
+                        return resolve();
+                    }
+                    navigator.geolocation.getCurrentPosition(
+                        async (pos) => {
+                            ST.loc = { lat: pos.coords.latitude, lon: pos.coords.longitude, city: '', country: '' };
+                            try {
+                                const data = await this.fetchWithRetry(
+                                    `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${ST.loc.lat}&longitude=${ST.loc.lon}&localityLanguage=ar`,
+                                    {}, 2, 500
+                                );
+                                ST.loc.city = data.city || data.locality || data.principalSubdivision || '';
+                                ST.loc.country = data.countryName || '';
+                            } catch {
+                                ST.loc.city = ST.loc.lat.toFixed(2) + '°N';
+                                ST.loc.country = ST.loc.lon.toFixed(2) + '°E';
+                            }
+                            resolve();
+                        },
+                        () => {
+                            ST.loc = { lat: 21.3891, lon: 39.8579, city: 'مكة المكرمة (افتراضي)', country: 'SA' };
+                            resolve();
+                        },
+                        { timeout: 7000 }
+                    );
+                });
+            }
+
+            static async fetchWeather() {
+                const url = `https://api.open-meteo.com/v1/forecast?latitude=${ST.loc.lat}&longitude=${ST.loc.lon}&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,wind_speed_10m,wind_direction_10m,cloud_cover,visibility&wind_speed_unit=kmh&timezone=auto`;
+                const data = await this.fetchWithRetry(url, {}, 3, 1000);
+                const c = data.current;
+                ST.wx = {
+                    temp: c.temperature_2m,
+                    feelsLike: c.apparent_temperature,
+                    humidity: c.relative_humidity_2m,
+                    wind: c.wind_speed_10m,
+                    windDir: c.wind_direction_10m,
+                    precip: c.precipitation,
+                    cloud: c.cloud_cover,
+                    vis: c.visibility
+                };
+            }
+
+            static async fetchKp() {
+                const data = await this.fetchWithRetry('https://services.swpc.noaa.gov/products/noaa-planetary-k-index.json', {}, 3, 1000);
+                let last = null;
+                for (let i = data.length - 1; i >= 1; i--) {
+                    if (data[i][1] !== null && !isNaN(parseFloat(data[i][1]))) {
+                        last = data[i];
+                        break;
+                    }
+                }
+                ST.kp = last ? parseFloat(last[1]) : 1.0;
+            }
+
+            static async fetchSolarWind() {
+                const data = await this.fetchWithRetry('https://services.swpc.noaa.gov/products/solar-wind/plasma-1-day.json', {}, 3, 1000);
+                let last = null;
+                for (let i = data.length - 1; i >= 1; i--) {
+                    if (data[i][1] !== null && data[i][2] !== null &&
+                        !isNaN(parseFloat(data[i][1])) && !isNaN(parseFloat(data[i][2]))) {
+                        last = data[i];
+                        break;
+                    }
+                }
+                ST.sw = last ? { density: parseFloat(last[1]), speed: parseFloat(last[2]) } : { density: 5.0, speed: 400 };
+            }
+
+            static async fetchAladhan() {
+                const ts = Math.floor(Date.now() / 1000);
+                const url = `https://api.aladhan.com/v1/timings/${ts}?latitude=${ST.loc.lat}&longitude=${ST.loc.lon}&method=4`;
+                const data = await this.fetchWithRetry(url, {}, 3, 1000);
+                if (data.code !== 200) throw new Error('Aladhan: ' + data.status);
+                const tim = data.data.timings;
+                const hij = data.data.date.hijri;
+                const day = parseInt(hij.day, 10);
+                const month = hij.month.number;
+                const year = parseInt(hij.year, 10);
+                const monthAr = hij.month.ar || hij.month.en;
+                const isRamadan = month === 9;
+                const isLastTen = isRamadan && day >= 21;
+                const isOdd = isRamadan && (day % 2 === 1);
+
+                ST.ij = {
+                    day, month, year, monthAr,
+                    isRamadan, isLastTen, isOdd,
+                    fajr: tim.Fajr,
+                    sunrise: tim.Sunrise,
+                    hijriStr: `${day} ${monthAr} ${year} هـ`
+                };
+
+                // Approximate moon phase based on hijri day
+                const illumination = (day / 30) * 100;
+                const phaseIndex = Math.floor((day / 30) * 8) % 8;
+                const phases = ['محاق', 'هلال', 'تربيع أول', 'أحدب', 'بدر', 'أحدب متناقص', 'تربيع آخر', 'هلال قديم'];
+                const icons = ['🌑', '🌒', '🌓', '🌔', '🌕', '🌖', '🌗', '🌘'];
+                ST.moonPhase = {
+                    phase: phases[phaseIndex],
+                    icon: icons[phaseIndex],
+                    illumination: illumination
+                };
+            }
+
+            static async fetchAll() {
+                ST.errors = [];
+                const fetchers = [
+                    { name: 'WEATHER', fn: this.fetchWeather.bind(this) },
+                    { name: 'KP-INDEX', fn: this.fetchKp.bind(this) },
+                    { name: 'SOLAR-WIND', fn: this.fetchSolarWind.bind(this) },
+                    { name: 'ALADHAN', fn: this.fetchAladhan.bind(this) }
+                ];
+
+                await Promise.all(fetchers.map(async (f) => {
+                    try {
+                        await f.fn();
+                    } catch (e) {
+                        ST.errors.push(`${f.name}: ${e.message || 'فشل'}`);
+                        TERM.append('API-ERR', `${f.name} — سيتم استخدام بيانات بديلة`, 'te');
+                    }
+                }));
+
+                // Defaults
+                if (!ST.wx) ST.wx = { temp: 22, feelsLike: 22, humidity: 50, wind: 6, windDir: 0, precip: 0, cloud: 20, vis: 15000 };
+                if (ST.kp === null) ST.kp = 1.0;
+                if (!ST.sw) ST.sw = { speed: 380, density: 5.0 };
+                if (!ST.ij) ST.ij = {
+                    day: 1, month: 1, year: 1446, monthAr: 'محرم',
+                    isRamadan: false, isLastTen: false, isOdd: false,
+                    fajr: '--:--', sunrise: '--:--', hijriStr: '-- هجري'
+                };
+                if (!ST.moonPhase) ST.moonPhase = { phase: 'محاق', icon: '🌑', illumination: 0 };
+            }
+        }
+
+        // ============================================================
+        // Score Calculation
+        // ============================================================
+        function calculateScores() {
+            const { wx, kp, sw, ij } = ST;
+
+            // Temporal (max 40 -> normalized to 100)
+            let tRaw = 0;
+            if (ij.isRamadan) {
+                tRaw += 15;
+                if (ij.isLastTen) tRaw += 15;
+                if (ij.isOdd) tRaw += 10;
+            }
+            const temporalScore = Math.round((tRaw / 40) * 100);
+
+            // Earth Entropy (max 100)
+            let earth = 0;
+
+            // Temperature (ideal 17–25)
+            const tempDiff = Math.abs(wx.temp - 21);
+            if (tempDiff <= 4) earth += 28;
+            else if (tempDiff <= 8) earth += 18;
+            else if (tempDiff <= 13) earth += 8;
+
+            // Feels-like difference
+            const feelDiff = Math.abs(wx.feelsLike - wx.temp);
+            if (feelDiff <= 2) earth += 7;
+            else if (feelDiff <= 5) earth += 4;
+
+            // Wind
+            if (wx.wind < 8) earth += 23;
+            else if (wx.wind < 15) earth += 14;
+            else if (wx.wind < 25) earth += 6;
+
+            // Humidity
+            if (wx.humidity >= 40 && wx.humidity <= 65) earth += 15;
+            else if (wx.humidity >= 30 && wx.humidity <= 75) earth += 9;
+            else if (wx.humidity >= 20 && wx.humidity <= 85) earth += 4;
+
+            // Precipitation
+            if (wx.precip === 0) earth += 14;
+            else if (wx.precip < 0.5) earth += 6;
+
+            // Cloud cover
+            if (wx.cloud < 20) earth += 8;
+            else if (wx.cloud < 40) earth += 5;
+            else if (wx.cloud < 65) earth += 2;
+
+            // Visibility
+            const vkm = wx.vis / 1000;
+            if (vkm >= 15) earth += 5;
+            else if (vkm >= 10) earth += 3;
+            else if (vkm >= 5) earth += 1;
+
+            const earthScore = Math.min(100, earth);
+
+            // Space Weather (max 100)
+            let space = 0;
+
+            // Kp index
+            if (kp <= 0.67) space += 50;
+            else if (kp <= 1.33) space += 45;
+            else if (kp <= 2.0) space += 38;
+            else if (kp <= 2.67) space += 28;
+            else if (kp <= 3.0) space += 18;
+            else if (kp <= 4.0) space += 8;
+
+            // Solar wind speed
+            if (sw.speed < 300) space += 30;
+            else if (sw.speed < 380) space += 25;
+            else if (sw.speed < 450) space += 18;
+            else if (sw.speed < 550) space += 9;
+            else if (sw.speed < 700) space += 4;
+
+            // Solar wind density
+            if (sw.density < 3) space += 20;
+            else if (sw.density < 6) space += 16;
+            else if (sw.density < 10) space += 10;
+            else if (sw.density < 16) space += 5;
+
+            const spaceScore = Math.min(100, space);
+
+            // Final probability
+            let final;
+            if (ij.isRamadan) {
+                final = (temporalScore * 0.4) + (earthScore * 0.3) + (spaceScore * 0.3);
+            } else {
+                final = (earthScore * 0.5) + (spaceScore * 0.5);
+            }
+
+            ST.sc = {
+                temporal: temporalScore,
+                earth: earthScore,
+                space: spaceScore,
+                final: Math.round(final)
+            };
+        }
+
+        // ============================================================
+        // UI Updater Class
+        // ============================================================
+        class UIUpdater {
+            static windDirectionAr(deg) {
+                const dirs = ['شمال', 'ش-شرق', 'شرق', 'ج-شرق', 'جنوب', 'ج-غرب', 'غرب', 'ش-غرب'];
+                return dirs[Math.round(deg / 45) % 8];
+            }
+
+            static qualityClass(val, good, ok, invert = false) {
+                if (invert) {
+                    return val >= good ? 'good' : val >= ok ? 'ok' : 'bad';
+                }
+                return val <= good ? 'good' : val <= ok ? 'ok' : 'bad';
+            }
+
+            static setMetricCard(id, val, desc, cls, barPercent) {
+                const el = document.getElementById(id);
+                if (!el) return;
+                el.className = `mc ${cls}`;
+                const vEl = document.getElementById(id + 'V');
+                const dEl = document.getElementById(id + 'D');
+                const bEl = document.getElementById(id + 'B');
+                if (vEl) vEl.textContent = val;
+                if (dEl) dEl.textContent = desc;
+                if (bEl) bEl.style.width = Math.min(100, Math.max(0, barPercent)) + '%';
+            }
+
+            static render() {
+                const { wx, kp, sw, ij, sc, loc, moonPhase } = ST;
+
+                // Location
+                document.getElementById('locTxt').textContent =
+                    `⌖ ${loc.city || loc.lat.toFixed(2) + '°N'}${loc.country ? ', ' + loc.country : ''}`;
+
+                // Temporal ribbon
+                document.getElementById('tHijri').textContent = ij.hijriStr;
+                document.getElementById('tFajr').textContent = ij.fajr;
+                document.getElementById('tSunrise').textContent = ij.sunrise;
+
+                const ramEl = document.getElementById('tRam');
+                const ramChip = document.getElementById('tRamChip');
+                const tRowExtra = document.getElementById('tRowExtra');
+
+                if (ij.isRamadan) {
+                    ramEl.textContent = 'رمضان مبارك 🌙';
+                    ramChip.classList.add('rd');
+                    tRowExtra.style.display = 'flex';
+                    document.getElementById('tLastTen').textContent = ij.isLastTen ? '✓ العشر الأواخر' : '× لا تزال قبلها';
+                    if (ij.isLastTen) document.getElementById('tLastTenChip').classList.add('hl');
+                    document.getElementById('tOdd').textContent = ij.isOdd ? `✓ الليلة ${ij.day} — وترية` : `الليلة ${ij.day} — شفعية`;
+                    if (ij.isOdd) document.getElementById('tOddChip').classList.add('hl');
+                } else {
+                    ramEl.textContent = `شهر ${ij.monthAr}`;
+                    ramChip.classList.remove('rd');
+                    tRowExtra.style.display = 'none';
+                }
+
+                // Earth cards
+                const tempDiff = Math.abs(wx.temp - 21);
+                const tempGood = tempDiff <= 4;
+                const tempOk = tempDiff <= 8;
+                this.setMetricCard('mcTmp',
+                    `${wx.temp.toFixed(1)}°C (محسوسة: ${wx.feelsLike.toFixed(1)}°C)`,
+                    tempGood ? 'مثالية ✓' : tempOk ? 'مقبولة' : 'خارج النطاق',
+                    this.qualityClass(tempDiff, 4, 8),
+                    Math.max(0, 100 - tempDiff * 6));
+
+                const windGood = wx.wind < 8;
+                const windOk = wx.wind < 18;
+                this.setMetricCard('mcWnd',
+                    `${wx.wind.toFixed(1)} km/h`,
+                    `${this.windDirectionAr(wx.windDir)} — ${windGood ? 'سكون' : windOk ? 'خفيفة' : 'مزعجة'}`,
+                    this.qualityClass(wx.wind, 8, 18),
+                    Math.max(0, 100 - wx.wind * 3.5));
+
+                const humGood = wx.humidity >= 40 && wx.humidity <= 65;
+                const humOk = wx.humidity >= 30 && wx.humidity <= 76;
+                this.setMetricCard('mcHum',
+                    `${wx.humidity}%`,
+                    humGood ? 'مثالية ✓' : humOk ? 'مقبولة' : (wx.humidity < 40 ? 'جافة' : 'عالية'),
+                    humGood ? 'good' : humOk ? 'ok' : 'bad',
+                    humGood ? 100 : humOk ? 62 : 30);
+
+                const vkm = wx.vis / 1000;
+                const visGood = vkm >= 15;
+                const visOk = vkm >= 8;
+                this.setMetricCard('mcVis',
+                    `${vkm.toFixed(1)} km`,
+                    visGood ? 'أفق نقي ✓' : visOk ? 'جيدة' : 'ضباب',
+                    this.qualityClass(vkm, 15, 8, true),
+                    Math.min(100, vkm * 5));
+
+                const prpGood = wx.precip === 0;
+                const prpOk = wx.precip < 0.5;
+                this.setMetricCard('mcPrp',
+                    `${wx.precip.toFixed(1)} mm/h`,
+                    prpGood ? 'لا هطول ✓' : prpOk ? 'ضعيف جداً' : 'هطول',
+                    prpGood ? 'good' : prpOk ? 'ok' : 'bad',
+                    prpGood ? 100 : Math.max(0, 100 - wx.precip * 30));
+
+                const cldGood = wx.cloud < 20;
+                const cldOk = wx.cloud < 50;
+                this.setMetricCard('mcCld',
+                    `${wx.cloud}%`,
+                    cldGood ? 'صافية ✓' : cldOk ? 'غيوم جزئية' : 'غائمة',
+                    cldGood ? 'good' : cldOk ? 'ok' : 'bad',
+                    Math.max(0, 100 - wx.cloud));
+
+                document.getElementById('scEarth').textContent = sc.earth + '%';
+
+                // Space cards
+                const kpGood = kp <= 1.33;
+                const kpOk = kp <= 3.0;
+                let kpDesc;
+                if (kp <= 0.67) kpDesc = 'هدوء كامل ✓';
+                else if (kp <= 1.33) kpDesc = 'هادئ جداً ✓';
+                else if (kp <= 2) kpDesc = 'هادئ';
+                else if (kp <= 3) kpDesc = 'نشاط طفيف';
+                else if (kp <= 5) kpDesc = 'عاصفة طفيفة';
+                else kpDesc = 'عاصفة مغناطيسية ✗';
+
+                this.setMetricCard('mcKp',
+                    kp.toFixed(2),
+                    kpDesc,
+                    kpGood ? 'good' : kpOk ? 'ok' : 'bad',
+                    Math.max(0, 100 - kp * 10));
+
+                // Kp needle
+                document.getElementById('kpNeedle').style.left = Math.min(100, (kp / 9) * 100) + '%';
+
+                const swsGood = sw.speed < 380;
+                const swsOk = sw.speed < 500;
+                this.setMetricCard('mcSWS',
+                    `${sw.speed.toFixed(0)} km/s`,
+                    swsGood ? 'بطيئة ✓' : swsOk ? 'معتدلة' : 'سريعة',
+                    swsGood ? 'good' : swsOk ? 'ok' : 'bad',
+                    Math.max(0, 100 - (sw.speed / 8)));
+
+                const swdGood = sw.density < 5;
+                const swdOk = sw.density < 12;
+                this.setMetricCard('mcSWD',
+                    `${sw.density.toFixed(2)} p/cm³`,
+                    swdGood ? 'منخفضة ✓' : swdOk ? 'متوسطة' : 'عالية',
+                    swdGood ? 'good' : swdOk ? 'ok' : 'bad',
+                    Math.max(0, 100 - sw.density * 4));
+
+                document.getElementById('scSpace').textContent = sc.space + '%';
+
+                // Moon Phase
+                if (moonPhase) {
+                    document.getElementById('moonIco').textContent = moonPhase.icon;
+                    document.getElementById('moonDesc').textContent = `${moonPhase.phase} (${Math.round(moonPhase.illumination)}%)`;
+                }
+
+                // Probability wheel
+                const CIRC = 628.3;
+                const offset = CIRC * (1 - sc.final / 100);
+                const arc = document.getElementById('pwArc');
+                const glow = document.getElementById('pwGlow');
+                const verdict = this.getVerdict(sc.final);
+
+                arc.style.stroke = verdict.clr;
+                glow.style.stroke = verdict.clr;
+
+                // Reset and animate
+                arc.style.strokeDashoffset = CIRC;
+                glow.style.strokeDashoffset = CIRC;
+                requestAnimationFrame(() => {
+                    setTimeout(() => {
+                        arc.style.strokeDashoffset = offset;
+                        glow.style.strokeDashoffset = offset;
+                    }, 80);
+                });
+
+                const pctEl = document.getElementById('pwPct');
+                pctEl.textContent = sc.final + '%';
+                pctEl.style.color = verdict.clr;
+
+                // Animate count
+                this.animateNumber(pctEl, 0, sc.final, 1800);
+
+                // Wheel pulse
+                const wrap = document.getElementById('pwWrap');
+                if (sc.final >= 80) {
+                    wrap.style.animation = 'wpulse 2.2s ease-in-out infinite alternate';
+                } else {
+                    wrap.style.animation = 'none';
+                }
+
+                // Verdict card
+                document.getElementById('vcTtl').textContent = verdict.ar;
+                document.getElementById('vcSub').textContent = verdict.en;
+                const vc = document.getElementById('vcCard');
+                vc.style.background = 'rgba(0,0,0,0.35)';
+                vc.style.border = `1px solid ${verdict.clr}44`;
+                vc.style.boxShadow = `0 0 22px ${verdict.glow}`;
+                document.getElementById('vcTtl').style.color = verdict.clr;
+
+                // Mini score bars
+                this.setMiniBar('msTmp', 'msTmpV', sc.temporal);
+                this.setMiniBar('msEth', 'msEthV', sc.earth);
+                this.setMiniBar('msSpc', 'msSpcV', sc.space);
+
+                // Update timestamp
+                ST.updateTimestamp();
+                document.getElementById('updT').textContent =
+                    `آخر تحديث: ${ST.ts.toLocaleTimeString('ar-SA', { hour: '2-digit', minute: '2-digit' })} — يتحدث تلقائياً كل ٣٠ دقيقة`;
+            }
+
+            static setMiniBar(barId, valId, percent) {
+                document.getElementById(barId).style.width = percent + '%';
+                document.getElementById(valId).textContent = percent + '%';
+            }
+
+            static animateNumber(el, start, end, duration) {
+                let startTime = null;
+                const step = (timestamp) => {
+                    if (!startTime) startTime = timestamp;
+                    const progress = Math.min(1, (timestamp - startTime) / duration);
+                    const ease = 1 - Math.pow(1 - progress, 3);
+                    el.textContent = Math.round(start + (end - start) * ease) + '%';
+                    if (progress < 1) {
+                        requestAnimationFrame(step);
+                    }
+                };
+                requestAnimationFrame(step);
+            }
+
+            static getVerdict(score) {
+                if (score >= 92) return { ar: '🌙 استثنائية — الكون يتحدث', en: 'EXCEPTIONAL', clr: '#FFD700', glow: 'rgba(255,215,0,0.28)' };
+                if (score >= 80) return { ar: '✨ قوية جداً — علامات بارزة', en: 'VERY HIGH', clr: '#C9A227', glow: 'rgba(201,162,39,0.22)' };
+                if (score >= 68) return { ar: '⚡ مرتفعة — مؤشرات مواتية', en: 'HIGH', clr: '#00FF88', glow: 'rgba(0,255,136,0.2)' };
+                if (score >= 52) return { ar: '🔵 محتملة — بعض العلامات', en: 'POSSIBLE', clr: '#00D4FF', glow: 'rgba(0,212,255,0.18)' };
+                if (score >= 35) return { ar: '⚪ معتدلة — إشارات ضعيفة', en: 'MODERATE', clr: '#AAAAAA', glow: 'rgba(170,170,170,0.12)' };
+                return { ar: '⬛ ضعيفة — غياب العلامات', en: 'LOW', clr: '#FF4455', glow: 'rgba(255,68,85,0.15)' };
+            }
+        }
+
+        // ============================================================
+        // Terminal Log Builder
+        // ============================================================
+        function buildTerminalLog() {
+            const { wx, kp, sw, ij, sc, loc, moonPhase, errors } = ST;
+
+            TERM.init();
+            TERM.add('NUMA-CORE', 'بدء تشغيل مرصد مَطْلَع الفَجْر v3.0...', 'ts', 120);
+            TERM.add('NUMA-CORE', `الموقع: ${loc.lat.toFixed(4)}°N, ${loc.lon.toFixed(4)}°E — ${loc.city || '—'}`, 'ts', 180);
+            TERM.add('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━', '', 'td', 70);
+
+            TERM.add('ALADHAN', `التاريخ الهجري: ${ij.hijriStr}`, 'ti', 200);
+            TERM.add('ALADHAN', `شهر رمضان: ${ij.isRamadan ? '✓ نعم' : '✗ لا'}`, ij.isRamadan ? 'tok' : 'ti', 160);
+            if (ij.isRamadan) {
+                TERM.add('ALADHAN', `العشر الأواخر: ${ij.isLastTen ? '✓ نعم' : '✗ لم يبدأ بعد'}`, ij.isLastTen ? 'tok' : 'ti', 150);
+                TERM.add('ALADHAN', `ليلة وترية: ${ij.isOdd ? `✓ نعم — الليلة ${ij.day}` : `✗ لا — الليلة ${ij.day} شفعية`}`, ij.isOdd ? 'tok' : 'ti', 150);
+            }
+            TERM.add('ALADHAN', `الفجر: ${ij.fajr} | الشروق: ${ij.sunrise}`, 'tok', 150);
+            TERM.add('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━', '', 'td', 60);
+
+            TERM.add('OPEN-METEO', `درجة الحرارة: ${wx.temp.toFixed(1)}°C (محسوسة: ${wx.feelsLike.toFixed(1)}°C)`, 'ti', 200);
+            TERM.add('OPEN-METEO', `الرياح: ${wx.wind.toFixed(1)} km/h | ${UIUpdater.windDirectionAr(wx.windDir)}`, 'ti', 160);
+            TERM.add('OPEN-METEO', `الرطوبة: ${wx.humidity}% | الهطول: ${wx.precip.toFixed(1)} mm/h`, 'ti', 160);
+            TERM.add('OPEN-METEO', `الرؤية: ${(wx.vis / 1000).toFixed(1)} km | الغيوم: ${wx.cloud}%`, 'ti', 160);
+
+            if (moonPhase) {
+                TERM.add('MOON-PHASE', `مرحلة القمر: ${moonPhase.phase} (${moonPhase.icon}) — الإضاءة: ${Math.round(moonPhase.illumination)}%`, 'ti', 160);
+            }
+
+            const earthVerdict = sc.earth >= 70 ? '✓ مواتية جداً' : sc.earth >= 50 ? '⚠ جزئية' : '✗ غير مواتية';
+            TERM.add('EARTH-ALGO', `${earthVerdict} (${sc.earth}%)`, 'tok', 180);
+            TERM.add('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━', '', 'td', 60);
+
+            const kpVerdict = kp <= 1.33 ? '✓ هدوء تام' : kp <= 3 ? '⚠ نشاط طفيف' : '✗ عاصفة';
+            TERM.add('NOAA-SWPC', `مؤشر Kp: ${kp.toFixed(2)} — ${kpVerdict}`, kp <= 2 ? 'tok' : kp <= 4 ? 'tw' : 'te', 220);
+            TERM.add('NOAA-SWPC', `سرعة الرياح الشمسية: ${sw.speed.toFixed(0)} km/s`, sw.speed < 400 ? 'tok' : 'tw', 180);
+            TERM.add('NOAA-SWPC', `كثافة البلازما: ${sw.density.toFixed(2)} p/cm³`, sw.density < 8 ? 'tok' : 'tw', 180);
+            TERM.add('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━', '', 'td', 60);
+
+            TERM.add('ALGO-CORE', `نتيجة الرصد الزمكاني:   ${sc.temporal}/100`, 'ta', 200);
+            TERM.add('ALGO-CORE', `نتيجة الإنتروبيا الأرضية: ${sc.earth}/100`, 'ta', 160);
+            TERM.add('ALGO-CORE', `نتيجة الطقس الفضائي:    ${sc.space}/100`, 'ta', 160);
+            TERM.add('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━', '', 'td', 60);
+
+            const finalMsg = sc.final >= 80 ? `⚡ تنبيه عالٍ — العلامات الكونية تتوافق! الاحتمالية: ${sc.final}%` :
+                sc.final >= 60 ? `🌙 مؤشرات مرتفعة — الاحتمالية: ${sc.final}%` :
+                    `الاحتمالية النهائية: ${sc.final}%`;
+            TERM.add('NUMA-CORE', finalMsg, sc.final >= 70 ? 'tok' : 'ta', 200);
+
+            if (errors.length > 0) {
+                TERM.add('WARN', `تحذير API: ${errors.join(' | ')}`, 'tw', 150);
+            }
+            TERM.add('NUMA-CORE', 'المرصد يعمل. التحديث القادم: 30 دقيقة.', 'ts', 200);
+            TERM.flush();
+        }
+
+        // ============================================================
+        // Manual Refresh
+        // ============================================================
+        async function manualRefresh() {
+            if (ST.busy) return;
+            ST.busy = true;
+            const btn = document.getElementById('refBtn');
+            btn.disabled = true;
+            btn.textContent = '⟳ جاري...';
+
+            TERM.append('MANUAL', 'طلب تحديث يدوي...', 'ts');
+            try {
+                await APIService.fetchAll();
+                calculateScores();
+                UIUpdater.render();
+                TERM.append('MANUAL', `✓ تحديث ناجح — الاحتمالية: ${ST.sc.final}%`, 'tok');
+            } catch (e) {
+                TERM.append('MANUAL', `فشل: ${e.message}`, 'te');
+            }
+            btn.disabled = false;
+            btn.textContent = '🔄 تحديث الآن';
+            ST.busy = false;
+        }
+
+        // ============================================================
+        // Auto Refresh
+        // ============================================================
+        function startAutoRefresh() {
+            setInterval(async () => {
+                TERM.append('AUTO', 'بدء التحديث التلقائي...', 'ts');
+                await APIService.fetchAll();
+                calculateScores();
+                UIUpdater.render();
+                TERM.append('AUTO', `✓ تحديث تلقائي — الاحتمالية: ${ST.sc.final}%`, 'tok');
+            }, 30 * 60 * 1000);
+        }
+
+        // ============================================================
+        // Star Field Background
+        // ============================================================
+        function initStarField() {
+            const canvas = document.getElementById('bgc');
+            const ctx = canvas.getContext('2d');
+            let width, height;
+            const stars = [];
+
+            function resize() {
+                width = window.innerWidth;
+                height = window.innerHeight;
+                canvas.width = width;
+                canvas.height = height;
+            }
+
+            resize();
+            window.addEventListener('resize', resize);
+
+            // Generate stars
+            for (let i = 0; i < 300; i++) {
+                stars.push({
+                    x: Math.random() * width,
+                    y: Math.random() * height,
+                    r: Math.random() * 1.5 + 0.3,
+                    speed: 0.02 + Math.random() * 0.05,
+                    phase: Math.random() * Math.PI * 2
+                });
+            }
+
+            function draw(timestamp) {
+                ctx.clearRect(0, 0, width, height);
+                stars.forEach(star => {
+                    const brightness = 0.3 + 0.7 * (0.5 + 0.5 * Math.sin(timestamp * star.speed + star.phase));
+                    ctx.beginPath();
+                    ctx.arc(star.x, star.y, star.r, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(245, 240, 220, ${brightness})`;
+                    ctx.fill();
+                });
+                requestAnimationFrame(draw);
+            }
+
+            requestAnimationFrame(draw);
+        }
+
+        // ============================================================
+        // Clock
+        // ============================================================
+        function startClock() {
+            const update = () => {
+                const now = new Date();
+                document.getElementById('clkT').textContent = now.toLocaleTimeString('ar-SA', { hour12: false });
+                document.getElementById('clkD').textContent = now.toLocaleDateString('en-GB', {
+                    weekday: 'short',
+                    day: '2-digit',
+                    month: 'short',
+                    year: 'numeric'
+                });
+            };
+            update();
+            setInterval(update, 1000);
+        }
+
+        // ============================================================
+        // Initialization
+        // ============================================================
+        async function init() {
+            startClock();
+            initStarField();
+
+            // Loader progress
+            const loaderFill = document.getElementById('ldf');
+            let progress = 0;
+            const interval = setInterval(() => {
+                progress = Math.min(95, progress + 4 + Math.random() * 8);
+                loaderFill.style.width = progress + '%';
+            }, 70);
+
+            try {
+                await APIService.getLocation();
+                await APIService.fetchAll();
+                calculateScores();
+            } catch (e) {
+                TERM.append('INIT-ERR', `خطأ عام: ${e.message}`, 'te');
+            }
+
+            // Finish loader
+            clearInterval(interval);
+            loaderFill.style.width = '100%';
+            await new Promise(r => setTimeout(r, 400));
+            document.getElementById('ldr').classList.add('out');
+            setTimeout(() => {
+                const ldr = document.getElementById('ldr');
+                if (ldr && ldr.parentNode) ldr.parentNode.removeChild(ldr);
+            }, 800);
+
+            UIUpdater.render();
+            buildTerminalLog();
+            startAutoRefresh();
+
+            // Event listeners
+            document.getElementById('refBtn').addEventListener('click', manualRefresh);
+            document.getElementById('replayTermBtn').addEventListener('click', () => {
+                if (ST.sc) buildTerminalLog();
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', init);
+    })();
+</script>
+</body>
+</html>

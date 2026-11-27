@@ -1,0 +1,26 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+  <meta name="theme-color" content="#060b14"/>
+  <title>سباق القمر — جائزة الليل القمري الكبرى</title>
+  <meta name="description" content="سباق القمر — جائزة الليل القمري الكبرى: لعبة سباق ثلاثية الأبعاد على سطح القمر بتحكم المقود عبر الكاميرا."/>
+  <link rel="stylesheet" href="./style.css"/>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./assets/three.module.js",
+        "three/addons/": "./assets/addons/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <!-- خلفية اللعبة الحيّة بـ Three.js: حلقة العرض تعمل دائماً هنا. -->
+  <canvas id="scene"></canvas>
+
+  <!-- كل عناصر القوائم و HUD تُحقن داخل #ui عبر src/menu.js (createMenu). -->
+  <div id="ui"></div>
+
+  <!-- الإقلاع. main.js يستورد ./menu.js ويقود اللعبة؛ menu.js يملك الواجهة. -->
+  <script type="module" src="./src/main.js"></script>
+</body></html>

@@ -1,0 +1,12 @@
+{
+  "centerY": 0.6769,
+  "steerDegMax": 48,
+  "gasVert": -0.045,
+  "boostVert": -0.14,
+  "brakeVert": 0.06,
+  "sensitivity": 1.0,
+  "invertSteer": false,
+  "deadzone": 0.07,
+  "neutralCoast": true,
+  "adapt": true
+}

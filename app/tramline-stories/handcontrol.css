@@ -1,0 +1,46 @@
+/* تحكّم اليد عبر الكاميرا — واجهة صغيرة شبه شفّافة + زر تبديل */
+#hc-toggle{position:fixed;left:14px;bottom:14px;z-index:2147483000;width:54px;height:54px;border-radius:50%;
+  border:1px solid rgba(159,212,255,.5);background:rgba(10,16,26,.62);color:#e8f0fb;font-size:24px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;backdrop-filter:blur(6px);box-shadow:0 4px 18px rgba(0,0,0,.4);
+  transition:transform .12s, background .2s;font-family:"Segoe UI",Tahoma,Arial,sans-serif}
+#hc-toggle:hover{transform:scale(1.06)}
+#hc-toggle.on{background:rgba(31,111,235,.72);border-color:#2bb3ff;box-shadow:0 0 16px rgba(43,179,255,.5)}
+#hc-panel{position:fixed;left:14px;bottom:78px;z-index:2147483000;width:220px;border-radius:14px;overflow:hidden;
+  background:rgba(8,14,24,.55);border:1px solid rgba(159,212,255,.28);backdrop-filter:blur(8px);
+  box-shadow:0 8px 28px rgba(0,0,0,.45);font-family:"Segoe UI",Tahoma,Arial,sans-serif;display:none;direction:rtl}
+#hc-panel.show{display:block}
+#hc-panel .hc-cv{display:block;width:220px;height:165px;background:#06101e}
+#hc-panel .hc-st{padding:6px 10px;font-size:12px;color:#bcd2ec;min-height:18px;text-align:center}
+#hc-panel .hc-row{display:flex;gap:6px;padding:6px 8px 8px}
+#hc-panel .hc-chip{flex:1;text-align:center;font-size:11px;color:#9fb3cc;background:rgba(12,21,38,.7);
+  border:1px solid rgba(159,212,255,.18);border-radius:8px;padding:4px 2px}
+#hc-panel .hc-chip b{display:block;color:#e8f0fb;font-size:13px}
+#hc-panel .hc-ctrls{display:flex;align-items:center;gap:8px;padding:0 10px 10px;font-size:11px;color:#9fb3cc}
+#hc-panel .hc-ctrls label{display:flex;align-items:center;gap:4px;cursor:pointer}
+#hc-panel input[type=range]{width:78px}
+.hc-hidepreview #hc-panel{display:none !important}
+
+/* ===== إضافات النظام الكامل: وضع/معايرة/دليل/مؤشّر القائمة ===== */
+#hc-panel .hc-mode{padding:2px 10px 4px;font-size:11px;color:#8fe3b0;text-align:center;min-height:16px}
+#hc-panel .hc-ctrls .hc-cal{background:rgba(31,111,235,.6);border:1px solid rgba(159,212,255,.4);color:#eaf2ff;
+  border-radius:7px;padding:3px 7px;font-size:11px;cursor:pointer;font-family:inherit}
+#hc-panel .hc-ctrls .hc-cal:hover{background:rgba(31,111,235,.85)}
+#hc-panel .hc-help{display:block;width:calc(100% - 20px);margin:0 10px 10px;background:rgba(12,21,38,.7);
+  border:1px solid rgba(159,212,255,.25);color:#bcd2ec;border-radius:8px;padding:5px;font-size:11px;cursor:pointer;font-family:inherit}
+#hc-panel .hc-help:hover{background:rgba(18,30,52,.85)}
+/* مؤشّر القائمة */
+#hc-cursor{position:fixed;z-index:2147483600;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;
+  border:2px solid #ffcf4a;background:rgba(255,207,74,.18);box-shadow:0 0 12px rgba(255,207,74,.6);
+  pointer-events:none;display:none;transition:width .08s,height .08s}
+#hc-cursor.pinch{width:18px;height:18px;margin:-9px 0 0 -9px;background:rgba(43,179,255,.4);border-color:#2bb3ff;box-shadow:0 0 14px rgba(43,179,255,.8)}
+#hc-cursor.flash{background:rgba(120,255,160,.6);border-color:#7dffa0}
+/* دليل الإيماءات */
+#hc-legend{position:fixed;inset:0;margin:auto;width:min(420px,90vw);max-height:80vh;overflow:auto;z-index:2147483600;
+  background:rgba(8,14,24,.94);border:1px solid rgba(159,212,255,.35);border-radius:16px;padding:16px 18px;direction:rtl;
+  box-shadow:0 20px 60px rgba(0,0,0,.6);font-family:"Segoe UI",Tahoma,Arial,sans-serif;color:#dfe9f6}
+#hc-legend h4{margin:0 0 10px;font-size:16px;color:#9fd4ff;text-align:center}
+#hc-legend .hc-lg{margin-bottom:12px;padding:8px 10px;background:rgba(12,21,38,.6);border-radius:10px;border:1px solid rgba(159,212,255,.16)}
+#hc-legend .hc-lg b{display:block;color:#ffcf4a;font-size:13px;margin-bottom:5px}
+#hc-legend .hc-lg span{display:block;font-size:12px;color:#c3d3e8;padding:2px 0}
+#hc-legend .hc-lg-close{display:block;margin:4px auto 0;background:rgba(31,111,235,.75);border:none;color:#fff;
+  border-radius:8px;padding:7px 22px;font-size:13px;cursor:pointer;font-family:inherit}

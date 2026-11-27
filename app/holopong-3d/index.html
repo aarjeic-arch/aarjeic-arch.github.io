@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ar" dir="rtl" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+    <link rel="apple-touch-icon" href="./icon.svg" />
+    <meta name="theme-color" content="#05060f" />
+    <title>HoloPong 3D - Holographic Cyber Ping Pong</title>
+    <meta name="description" content="A high-fidelity 3D holographic table tennis game powered by real-time webcam hand tracking, AI opponent with 3 difficulty levels, dual camera perspectives, and immersive cyber physics." />
+    <meta property="og:title" content="HoloPong 3D - Holographic Cyber Ping Pong" />
+    <meta property="og:description" content="A high-fidelity 3D holographic table tennis game powered by real-time webcam hand tracking, AI opponent with 3 difficulty levels, dual camera perspectives, and immersive cyber physics." />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Orbitron:wght@500;700;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- MediaPipe Hands — locally bundled (offline on Android/desktop), CDN fallback -->
+    <script>
+      (function () {
+        var s = document.createElement('script');
+        s.src = './mediapipe/hands.js';
+        s.crossOrigin = 'anonymous';
+        s.onerror = function () {
+          var c = document.createElement('script');
+          c.src = 'https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js';
+          c.crossOrigin = 'anonymous';
+          document.head.appendChild(c);
+        };
+        document.head.appendChild(s);
+      })();
+    </script>
+    <script type="module" crossorigin src="./assets/index-DxJ39yf0.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-CEkkUqOA.css">
+  </head>
+  <body class="bg-black text-slate-100 overflow-hidden select-none">
+    <div id="root"></div>
+  </body>
+</html>

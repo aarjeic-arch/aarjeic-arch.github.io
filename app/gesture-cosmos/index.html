@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>GESTURE COSMOS ✦ كون الإشارات</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--bg:#040810;--gold:#FFD166;--cyan:#00E5FF;--violet:#9B59FF}
+html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);
+  font-family:'Segoe UI',system-ui,sans-serif;touch-action:none}
+#video{position:fixed;inset:0;width:100%;height:100%;
+  object-fit:cover;z-index:0;opacity:0;pointer-events:none}
+#camCanvas{position:fixed;inset:0;z-index:1;opacity:.2;pointer-events:none}
+#cosmosCanvas{position:fixed;inset:0;z-index:2;pointer-events:none}
+#overlay{position:fixed;inset:0;z-index:3;pointer-events:none}
+
+/* HUD */
+#hud{position:fixed;top:0;left:0;right:0;z-index:10;
+  padding:12px 16px;display:flex;justify-content:space-between;align-items:center;
+  background:linear-gradient(180deg,rgba(4,8,16,.95) 0%,transparent 100%)}
+.hud-logo{font-size:16px;font-weight:800;letter-spacing:4px;
+  background:linear-gradient(90deg,var(--gold),var(--cyan));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.hud-logo span{font-size:9px;display:block;letter-spacing:2px;
+  -webkit-text-fill-color:rgba(255,255,255,.4);font-weight:400;margin-top:1px}
+.live-badge{display:flex;align-items:center;gap:5px;font-size:10px;
+  color:rgba(255,255,255,.5);letter-spacing:2px;
+  background:rgba(0,229,255,.08);border:1px solid rgba(0,229,255,.15);
+  border-radius:20px;padding:4px 10px}
+.ldot{width:6px;height:6px;border-radius:50%;background:var(--cyan);
+  box-shadow:0 0 6px var(--cyan);animation:p .9s ease-in-out infinite}
+@keyframes p{0%,100%{opacity:1}50%{opacity:.3}}
+
+/* GESTURE CARDS */
+#gcards{position:fixed;bottom:70px;left:0;right:0;z-index:10;
+  display:flex;justify-content:center;gap:8px;padding:0 10px;flex-wrap:wrap}
+.gc{padding:6px 12px;border-radius:20px;font-size:11px;
+  background:rgba(4,8,16,.8);border:1px solid rgba(255,255,255,.08);
+  color:rgba(255,255,255,.5);letter-spacing:1px;transition:all .3s;
+  display:flex;align-items:center;gap:6px}
+.gc.active{border-color:var(--cyan);color:var(--cyan);
+  background:rgba(0,229,255,.1);box-shadow:0 0 14px rgba(0,229,255,.15)}
+.gc-icon{font-size:14px}
+
+/* BOTTOM STATUS */
+#status{position:fixed;bottom:0;left:0;right:0;z-index:10;
+  padding:10px 16px;text-align:center;font-size:11px;
+  color:rgba(255,255,255,.3);letter-spacing:2px;
+  background:linear-gradient(0deg,rgba(4,8,16,.95) 0%,transparent 100%)}
+#statusText{color:rgba(0,229,255,.7)}
+
+/* SCORE */
+#score{position:fixed;top:60px;right:14px;z-index:10;text-align:right}
+.sc-label{font-size:9px;color:rgba(255,255,255,.3);letter-spacing:2px}
+.sc-val{font-size:24px;font-weight:700;color:var(--gold);
+  text-shadow:0 0 14px rgba(255,209,102,.4)}
+
+/* GUIDE */
+#guide{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);
+  z-index:20;text-align:center;pointer-events:none;transition:opacity 1s}
+#guide.hide{opacity:0}
+.g-box{background:rgba(4,8,16,.85);border:1px solid rgba(0,229,255,.2);
+  border-radius:16px;padding:20px 28px;backdrop-filter:blur(12px)}
+.g-title{font-size:18px;font-weight:700;color:var(--cyan);margin-bottom:12px}
+.g-row{font-size:13px;color:rgba(255,255,255,.65);margin:7px 0;line-height:1.5}
+.g-row strong{color:var(--gold)}
+</style>
+</head>
+<body>
+
+<video id="video" autoplay muted playsinline></video>
+<canvas id="camCanvas"></canvas>
+<canvas id="cosmosCanvas"></canvas>
+<canvas id="overlay"></canvas>
+
+<div id="hud">
+  <div class="hud-logo">GESTURE COSMOS<span>HAND-CONTROLLED UNIVERSE</span></div>
+  <div class="live-badge"><div class="ldot"></div><span id="camStatus">INIT</span></div>
+</div>
+
+<div id="score">
+  <div class="sc-label">PARTICLES</div>
+  <div class="sc-val" id="particleCount">0</div>
+</div>
+
+<div id="gcards">
+  <div class="gc" id="gc-1"><span class="gc-icon">☝️</span>جذب</div>
+  <div class="gc" id="gc-2"><span class="gc-icon">✌️</span>دفع</div>
+  <div class="gc" id="gc-3"><span class="gc-icon">🤟</span>إنفجار</div>
+  <div class="gc" id="gc-0"><span class="gc-icon">🤚</span>تجميد</div>
+</div>
+
+<div id="status">⟵ <span id="statusText">وجّه يدك نحو الكاميرا</span> ⟶</div>
+
+<div id="guide">
+  <div class="g-box">
+    <div class="g-title">🌌 كون الإشارات</div>
+    <div class="g-row"><strong>☝️ إصبع واحد</strong> → يجذب الجسيمات</div>
+    <div class="g-row"><strong>✌️ إصبعان</strong> → يدفع الجسيمات</div>
+    <div class="g-row"><strong>🤟 ثلاثة أصابع</strong> → انفجار كوني</div>
+    <div class="g-row"><strong>🤚 يد مفتوحة</strong> → تجميد الكون</div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js"></script>
+<script>
+const video      = document.getElementById('video');
+const camCanvas  = document.getElementById('camCanvas');
+const cosCanvas  = document.getElementById('cosmosCanvas');
+const ovCanvas   = document.getElementById('overlay');
+const camCtx     = camCanvas.getContext('2d');
+const cosCtx     = cosCanvas.getContext('2d');
+const ovCtx      = ovCanvas.getContext('2d');
+
+let W=window.innerWidth, H=window.innerHeight;
+function resize(){
+  W=window.innerWidth; H=window.innerHeight;
+  [camCanvas,cosCanvas,ovCanvas].forEach(c=>{c.width=W;c.height=H});
+}
+resize(); window.addEventListener('resize',resize);
+
+/* ── PARTICLE SYSTEM ── */
+const MAX_P = 1800;
+const particles = [];
+
+class Particle{
+  constructor(){this.reset()}
+  reset(){
+    this.x = Math.random()*W; this.y = Math.random()*H;
+    this.vx=(Math.random()-.5)*.5; this.vy=(Math.random()-.5)*.5;
+    this.size=.5+Math.random()*2.5;
+    this.life=.5+Math.random()*.5;
+    this.maxLife=this.life;
+    const hue=180+Math.random()*180;
+    this.color=`hsla(${hue},100%,70%,`;
+    this.trail=[];
+  }
+  update(gx,gy,mode,frozen){
+    if(frozen)return;
+    if(mode==='attract'&&gx!=null){
+      const dx=gx-this.x, dy=gy-this.y;
+      const d=Math.sqrt(dx*dx+dy*dy)+1;
+      const f=Math.min(200/d,.8);
+      this.vx+=dx/d*f; this.vy+=dy/d*f;
+    } else if(mode==='repel'&&gx!=null){
+      const dx=this.x-gx, dy=this.y-gy;
+      const d=Math.sqrt(dx*dx+dy*dy)+1;
+      const f=Math.min(180/d,.9);
+      this.vx+=dx/d*f; this.vy+=dy/d*f;
+    } else if(mode==='explode'&&gx!=null){
+      const dx=this.x-gx, dy=this.y-gy;
+      const d=Math.sqrt(dx*dx+dy*dy)+1;
+      const f=500/d;
+      this.vx+=dx/d*f; this.vy+=dy/d*f;
+    }
+    // Friction + drift
+    this.vx*=.96; this.vy*=.96;
+    this.vx+=(Math.random()-.5)*.04;
+    this.vy+=(Math.random()-.5)*.04;
+    // Wrap
+    this.trail.push({x:this.x,y:this.y});
+    if(this.trail.length>8)this.trail.shift();
+    this.x+=this.vx; this.y+=this.vy;
+    if(this.x<0)this.x=W; if(this.x>W)this.x=0;
+    if(this.y<0)this.y=H; if(this.y>H)this.y=0;
+  }
+  draw(ctx){
+    // Trail
+    if(this.trail.length>2){
+      ctx.beginPath();
+      ctx.moveTo(this.trail[0].x,this.trail[0].y);
+      this.trail.forEach(p=>ctx.lineTo(p.x,p.y));
+      ctx.strokeStyle=this.color+'.15)';
+      ctx.lineWidth=this.size*.5;
+      ctx.stroke();
+    }
+    // Core
+    const spd=Math.sqrt(this.vx*this.vx+this.vy*this.vy);
+    ctx.beginPath();
+    ctx.arc(this.x,this.y,this.size*(1+spd*.2),0,Math.PI*2);
+    ctx.fillStyle=this.color+'.85)';
+    if(spd>1){
+      ctx.shadowBlur=this.size*4;
+      ctx.shadowColor=this.color+'1)';
+    }
+    ctx.fill();
+    ctx.shadowBlur=0;
+  }
+}
+
+// Init particles
+for(let i=0;i<MAX_P;i++) particles.push(new Particle());
+
+/* ── NEBULA BACKGROUND ── */
+let nebulaData=null;
+function drawNebula(){
+  if(!nebulaData){
+    const off=document.createElement('canvas');
+    off.width=W; off.height=H;
+    const oc=off.getContext('2d');
+    for(let i=0;i<6;i++){
+      const g=oc.createRadialGradient(
+        Math.random()*W,Math.random()*H,0,
+        Math.random()*W,Math.random()*H,Math.random()*400+200
+      );
+      const hue=180+i*40;
+      g.addColorStop(0,`hsla(${hue},80%,40%,.07)`);
+      g.addColorStop(1,'transparent');
+      oc.fillStyle=g; oc.fillRect(0,0,W,H);
+    }
+    nebulaData=off;
+  }
+  cosCtx.drawImage(nebulaData,0,0);
+}
+
+/* ── GESTURE STATE ── */
+let handX=null, handY=null;
+let gestureMode='none'; // attract|repel|explode|freeze|none
+let frozen=false;
+let guideGone=false;
+
+function setGestureMode(m){
+  gestureMode=m;
+  frozen=(m==='freeze');
+  ['1','2','3','0'].forEach(n=>document.getElementById('gc-'+n).classList.remove('active'));
+  const map={attract:'1',repel:'2',explode:'3',freeze:'0'};
+  if(map[m]) document.getElementById('gc-'+map[m]).classList.add('active');
+  const labels={attract:'جذب ⚡ — الجسيمات تتجمع',
+                 repel:'دفع 💫 — الجسيمات تتفرق',
+                 explode:'🌟 انفجار كوني!',
+                 freeze:'❄️ الكون متجمد',none:'...'};
+  document.getElementById('statusText').textContent=labels[m]||'...';
+}
+
+/* ── OVERLAY HAND SKELETON ── */
+const CONNECT=[[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],
+               [0,9],[9,10],[10,11],[11,12],[0,13],[13,14],[14,15],[15,16],
+               [0,17],[17,18],[18,19],[19,20],[5,9],[9,13],[13,17]];
+function drawHandSkeleton(lm){
+  ovCtx.clearRect(0,0,W,H);
+  if(!lm)return;
+  // Connections
+  ovCtx.strokeStyle='rgba(0,229,255,.4)';
+  ovCtx.lineWidth=1.2;
+  CONNECT.forEach(([a,b])=>{
+    const ax=(1-lm[a].x)*W, ay=lm[a].y*H;
+    const bx=(1-lm[b].x)*W, by=lm[b].y*H;
+    ovCtx.beginPath(); ovCtx.moveTo(ax,ay); ovCtx.lineTo(bx,by); ovCtx.stroke();
+  });
+  // Joints
+  lm.forEach(p=>{
+    const sx=(1-p.x)*W, sy=p.y*H;
+    ovCtx.beginPath(); ovCtx.arc(sx,sy,3,0,Math.PI*2);
+    ovCtx.fillStyle='rgba(255,209,102,.8)';
+    ovCtx.fill();
+  });
+  // Fingertip highlight
+  const tips=[4,8,12,16,20];
+  tips.forEach(i=>{
+    const sx=(1-lm[i].x)*W, sy=lm[i].y*H;
+    ovCtx.beginPath(); ovCtx.arc(sx,sy,6,0,Math.PI*2);
+    ovCtx.fillStyle='rgba(0,229,255,.6)';
+    ovCtx.fill();
+    ovCtx.beginPath(); ovCtx.arc(sx,sy,10,0,Math.PI*2);
+    ovCtx.strokeStyle='rgba(0,229,255,.2)'; ovCtx.lineWidth=1.5; ovCtx.stroke();
+  });
+}
+
+function countExtended(lm){
+  const tips=[8,12,16,20], mids=[6,10,14,18];
+  return tips.filter((t,i)=>lm[t].y<lm[mids[i]].y).length;
+}
+
+let explodeCooldown=0;
+
+/* ── MEDIAPIPE ── */
+const hands=new Hands({locateFile:f=>`https://cdn.jsdelivr.net/npm/@mediapipe/hands/${f}`});
+hands.setOptions({maxNumHands:1,modelComplexity:1,
+  minDetectionConfidence:.7,minTrackingConfidence:.6});
+
+hands.onResults(r=>{
+  // Camera
+  camCtx.save(); camCtx.scale(-1,1);
+  camCtx.drawImage(r.image,-W,0,W,H); camCtx.restore();
+
+  if(!r.multiHandLandmarks||r.multiHandLandmarks.length===0){
+    handX=null; handY=null;
+    drawHandSkeleton(null);
+    setGestureMode('none');
+    return;
+  }
+  if(!guideGone){
+    guideGone=true;
+    document.getElementById('guide').classList.add('hide');
+  }
+  const lm=r.multiHandLandmarks[0];
+  // Palm center
+  handX=(1-lm[9].x)*W; handY=lm[9].y*H;
+
+  const ext=countExtended(lm);
+  drawHandSkeleton(lm);
+
+  if(ext>=4) setGestureMode('freeze');
+  else if(ext===3&&explodeCooldown<=0){
+    setGestureMode('explode');
+    explodeCooldown=18;
+  } else if(explodeCooldown>0){
+    explodeCooldown--;
+    setGestureMode('attract');
+  } else if(ext===2) setGestureMode('repel');
+  else if(ext<=1) setGestureMode('attract');
+  else setGestureMode('none');
+});
+
+/* ── ANIMATION ── */
+let frame=0;
+let explodeUsed=false;
+function animate(){
+  requestAnimationFrame(animate); frame++;
+
+  // BG
+  cosCtx.fillStyle='rgba(4,8,16,.25)';
+  cosCtx.fillRect(0,0,W,H);
+  if(frame%300===0) nebulaData=null;
+  drawNebula();
+
+  // Particles
+  const isExploding = gestureMode==='explode';
+  const gx = gestureMode==='none'?null:handX;
+  const gy = gestureMode==='none'?null:handY;
+  const modeStr = isExploding&&explodeCooldown>14?'explode':gestureMode;
+
+  particles.forEach(p=>{
+    p.update(gx,gy,modeStr,frozen);
+    p.draw(cosCtx);
+  });
+
+  // Hand attractor visual
+  if(handX!=null&&!frozen){
+    const r=gestureMode==='repel'?60:gestureMode==='attract'?40:0;
+    if(r>0){
+      const grad=cosCtx.createRadialGradient(handX,handY,0,handX,handY,r);
+      const c=gestureMode==='repel'?'255,100,150':'0,229,255';
+      grad.addColorStop(0,`rgba(${c},.3)`);
+      grad.addColorStop(1,'transparent');
+      cosCtx.beginPath(); cosCtx.arc(handX,handY,r,0,Math.PI*2);
+      cosCtx.fillStyle=grad; cosCtx.fill();
+    }
+  }
+
+  document.getElementById('particleCount').textContent=MAX_P.toLocaleString();
+}
+
+/* ── CAMERA ── */
+async function startCamera(){
+  try{
+    const stream=await navigator.mediaDevices.getUserMedia({
+      video:{facingMode:'user',width:{ideal:1280},height:{ideal:720}},audio:false});
+    video.srcObject=stream; await video.play();
+    document.getElementById('camStatus').textContent='LIVE ✓';
+    const cam=new Camera(video,{
+      onFrame:async()=>{await hands.send({image:video})},width:1280,height:720});
+    cam.start();
+  }catch(e){
+    document.getElementById('camStatus').textContent='NO CAM';
+    // Mouse fallback
+    document.addEventListener('mousemove',e=>{
+      handX=e.clientX; handY=e.clientY;
+    });
+    document.addEventListener('click',()=>{
+      const modes=['attract','repel','explode','freeze','none'];
+      const i=(modes.indexOf(gestureMode)+1)%modes.length;
+      setGestureMode(modes[i]);
+    });
+    document.getElementById('guide').innerHTML=
+      `<div class="g-box"><div class="g-title">🖱️ وضع الفأرة</div>
+      <div class="g-row">حرك الفأرة للتحكم</div>
+      <div class="g-row">انقر لتغيير الوضع</div></div>`;
+    setTimeout(()=>document.getElementById('guide').classList.add('hide'),3000);
+  }
+}
+startCamera();
+animate();
+</script>
+</body>
+</html>

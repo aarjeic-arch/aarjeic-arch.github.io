@@ -1,0 +1,1687 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#050508">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>NOOR SHIELD Q2075 | نور شيلد الكمومي</title>
+
+    <!-- Three.js CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+    <style>
+        /* ═══════════════════════════════════════════════
+           NOOR SHIELD — QUANTUM EDITION 2075
+           Nano-Tech UI | True 3D Spatial Interface
+           Coded by Numa for Glory (Logic 5/7)
+           ═══════════════════════════════════════════════ */
+
+        :root {
+            --q-cyan: #00F0FF;
+            --q-purple: #B829DD;
+            --q-red: #FF0040;
+            --q-gold: #FFD700;
+            --q-dark: #050508;
+            --q-panel: rgba(10, 12, 20, 0.65);
+            --q-glass: rgba(255, 255, 255, 0.03);
+            --q-border: rgba(0, 240, 255, 0.15);
+            --q-glow-cyan: 0 0 30px rgba(0, 240, 255, 0.4), 0 0 60px rgba(0, 240, 255, 0.1);
+            --q-glow-red: 0 0 30px rgba(255, 0, 64, 0.5), 0 0 60px rgba(255, 0, 64, 0.15);
+            --font-mono: 'Courier New', 'DejaVu Sans Mono', monospace;
+            --font-ar: 'Segoe UI', 'Tahoma', sans-serif;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        html, body {
+            width: 100%; height: 100%;
+            background: var(--q-dark);
+            color: #fff;
+            font-family: var(--font-ar);
+            overflow: hidden;
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* ═══ THREE.JS CANVAS BACKGROUND ═══ */
+        #threeCanvas {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* ═══ NANO PARTICLE OVERLAY ═══ */
+        #nanoOverlay {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            z-index: 1;
+            pointer-events: none;
+            opacity: 0.6;
+        }
+
+        /* ═══ SCAN LINE SYSTEM ═══ */
+        .scan-line {
+            position: fixed;
+            left: 0; width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--q-cyan), transparent);
+            box-shadow: 0 0 10px var(--q-cyan);
+            z-index: 2;
+            pointer-events: none;
+            animation: scanMove 4s linear infinite;
+            opacity: 0.3;
+        }
+        @keyframes scanMove {
+            0% { top: -2px; }
+            100% { top: 100vh; }
+        }
+
+        /* ═══ MAIN UI LAYER ═══ */
+        #uiLayer {
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            height: 100vh;
+            overflow-y: auto;
+            overflow-x: hidden;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        /* ═══ GLASSMORPHISM BASE ═══ */
+        .glass {
+            background: var(--q-glass);
+            backdrop-filter: blur(16px) saturate(180%);
+            -webkit-backdrop-filter: blur(16px) saturate(180%);
+            border: 1px solid var(--q-border);
+            border-radius: 16px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255,255,255,0.05);
+        }
+
+        .glass.alert {
+            border-color: rgba(255, 0, 64, 0.4);
+            box-shadow: var(--q-glow-red), 0 8px 32px rgba(0,0,0,0.4);
+        }
+
+        /* ═══ HEADER — HOLOGRAPHIC ═══ */
+        .holo-header {
+            text-align: center;
+            padding: 20px 16px 12px;
+            position: relative;
+            perspective: 1000px;
+        }
+
+        .holo-title {
+            font-size: 1.8rem;
+            font-weight: 900;
+            letter-spacing: 6px;
+            color: var(--q-cyan);
+            text-shadow: 0 0 20px rgba(0,240,255,0.6), 0 0 40px rgba(0,240,255,0.2);
+            transform: rotateX(10deg);
+            animation: holoFloat 3s ease-in-out infinite;
+            font-family: var(--font-mono);
+        }
+
+        .holo-sub {
+            font-size: 0.7rem;
+            color: var(--q-purple);
+            letter-spacing: 3px;
+            margin-top: 6px;
+            opacity: 0.8;
+            font-family: var(--font-mono);
+        }
+
+        .holo-line {
+            width: 60%;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--q-cyan), var(--q-purple), transparent);
+            margin: 10px auto;
+            opacity: 0.5;
+        }
+
+        @keyframes holoFloat {
+            0%, 100% { transform: rotateX(10deg) translateY(0); }
+            50% { transform: rotateX(10deg) translateY(-4px); }
+        }
+
+        /* ═══ 3D TILT CARDS ═══ */
+        .tilt-card {
+            transform-style: preserve-3d;
+            transition: transform 0.1s ease-out;
+            position: relative;
+        }
+
+        .tilt-card::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: 16px;
+            background: linear-gradient(135deg, rgba(0,240,255,0.1), transparent 50%, rgba(184,41,221,0.1));
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .tilt-content {
+            position: relative;
+            z-index: 1;
+            transform: translateZ(20px);
+        }
+
+        /* ═══ SHIELD CORE — 3D GAUGE ═══ */
+        .shield-core-panel {
+            width: 100%;
+            max-width: 320px;
+            margin: 0 auto;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .gauge-3d {
+            width: 200px;
+            height: 200px;
+            position: relative;
+            transform-style: preserve-3d;
+        }
+
+        .gauge-ring {
+            position: absolute;
+            border-radius: 50%;
+            border: 2px solid transparent;
+            background: linear-gradient(var(--q-dark), var(--q-dark)) padding-box,
+                        linear-gradient(135deg, var(--q-cyan), var(--q-purple)) border-box;
+            box-shadow: 0 0 20px rgba(0,240,255,0.2);
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .gauge-ring.outer { width: 200px; height: 200px; top: 0; left: 0; opacity: 0.4; animation: gaugeSpin 8s linear infinite; }
+        .gauge-ring.middle { width: 160px; height: 160px; top: 20px; left: 20px; opacity: 0.6; animation: gaugeSpin 6s linear infinite reverse; }
+        .gauge-ring.inner { width: 120px; height: 120px; top: 40px; left: 40px; opacity: 0.8; animation: gaugeSpin 4s linear infinite; }
+
+        .gauge-core {
+            width: 80px; height: 80px;
+            border-radius: 50%;
+            position: absolute;
+            top: 60px; left: 60px;
+            background: radial-gradient(circle, rgba(0,240,255,0.2), transparent 70%);
+            border: 1px solid var(--q-cyan);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.2rem;
+            box-shadow: 0 0 30px rgba(0,240,255,0.3);
+            transition: all 0.4s;
+            animation: corePulse 2s ease-in-out infinite;
+        }
+
+        .gauge-core.alert {
+            border-color: var(--q-red);
+            background: radial-gradient(circle, rgba(255,0,64,0.3), transparent 70%);
+            box-shadow: 0 0 40px rgba(255,0,64,0.5);
+            animation: coreShake 0.3s ease-in-out infinite, corePulse 0.5s ease-in-out infinite;
+        }
+
+        @keyframes gaugeSpin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        @keyframes corePulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.08); }
+        }
+        @keyframes coreShake {
+            0%, 100% { transform: translate(0,0) scale(1.08); }
+            25% { transform: translate(-3px, 2px) scale(1.08); }
+            50% { transform: translate(3px, -2px) scale(1.08); }
+            75% { transform: translate(-2px, -3px) scale(1.08); }
+        }
+
+        .emf-readout {
+            text-align: center;
+        }
+
+        .emf-readout .label {
+            font-size: 0.65rem;
+            color: var(--q-purple);
+            letter-spacing: 3px;
+            font-family: var(--font-mono);
+            margin-bottom: 4px;
+        }
+
+        .emf-readout .value {
+            font-size: 3rem;
+            font-weight: 900;
+            font-family: var(--font-mono);
+            color: #fff;
+            text-shadow: 0 0 20px rgba(0,240,255,0.5);
+            line-height: 1;
+            transition: all 0.3s;
+        }
+
+        .emf-readout .value.alert {
+            color: var(--q-red);
+            text-shadow: 0 0 25px rgba(255,0,64,0.7);
+        }
+
+        .emf-readout .unit {
+            font-size: 0.9rem;
+            color: var(--q-cyan);
+            opacity: 0.7;
+            font-family: var(--font-mono);
+        }
+
+        /* ═══ NANO PROGRESS BAR ═══ */
+        .nano-bar {
+            width: 100%;
+            height: 3px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 2px;
+            overflow: hidden;
+            position: relative;
+            margin-top: 8px;
+        }
+
+        .nano-bar-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--q-cyan), var(--q-purple));
+            border-radius: 2px;
+            transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 0 10px var(--q-cyan);
+            position: relative;
+        }
+
+        .nano-bar-fill::after {
+            content: '';
+            position: absolute;
+            right: 0; top: -2px;
+            width: 6px; height: 7px;
+            background: #fff;
+            border-radius: 50%;
+            box-shadow: 0 0 8px #fff;
+        }
+
+        .nano-bar-fill.alert {
+            background: linear-gradient(90deg, var(--q-red), #FF6600);
+            box-shadow: 0 0 15px var(--q-red);
+        }
+
+        /* ═══ CONSOLE — TERMINAL ═══ */
+        .console-panel {
+            padding: 16px;
+            min-height: 90px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .console-panel::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 2px;
+            background: linear-gradient(90deg, transparent, var(--q-cyan), transparent);
+            opacity: 0.5;
+        }
+
+        .console-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .console-title {
+            font-size: 0.6rem;
+            color: var(--q-cyan);
+            font-family: var(--font-mono);
+            letter-spacing: 2px;
+            opacity: 0.7;
+        }
+
+        .console-blink {
+            width: 8px; height: 8px;
+            border-radius: 50%;
+            background: var(--q-cyan);
+            box-shadow: 0 0 8px var(--q-cyan);
+            animation: blink 1s step-end infinite;
+        }
+
+        @keyframes blink { 50% { opacity: 0; } }
+
+        .console-text {
+            font-size: 0.82rem;
+            line-height: 1.6;
+            color: rgba(255,255,255,0.9);
+            font-family: var(--font-ar);
+        }
+
+        .console-text .timestamp {
+            color: var(--q-purple);
+            font-size: 0.65rem;
+            font-family: var(--font-mono);
+        }
+
+        .console-text .en {
+            color: rgba(255,255,255,0.5);
+            font-size: 0.75rem;
+            font-family: var(--font-mono);
+            display: block;
+            margin-top: 2px;
+        }
+
+        /* ═══ CAMERA SECTION — HOLOGRAPHIC ═══ */
+        .cam-section {
+            position: relative;
+            overflow: hidden;
+            border-radius: 16px;
+        }
+
+        .cam-header {
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            padding: 10px 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 5;
+            background: linear-gradient(180deg, rgba(5,5,8,0.8), transparent);
+        }
+
+        .cam-header span {
+            font-size: 0.6rem;
+            color: var(--q-cyan);
+            font-family: var(--font-mono);
+            letter-spacing: 1px;
+        }
+
+        .cam-status-led {
+            width: 8px; height: 8px;
+            border-radius: 50%;
+            background: #333;
+            box-shadow: inset 0 1px 2px rgba(0,0,0,0.5);
+            transition: all 0.3s;
+        }
+        .cam-status-led.active { background: #00FF44; box-shadow: 0 0 8px #00FF44; }
+        .cam-status-led.motion { background: var(--q-red); box-shadow: 0 0 10px var(--q-red); animation: ledBlink 0.3s infinite; }
+
+        @keyframes ledBlink { 50% { opacity: 0.3; } }
+
+        .cam-wrapper {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 4/3;
+            background: #000;
+            overflow: hidden;
+        }
+
+        #camVideo, #camCanvas, #diffCanvas {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            object-fit: cover;
+        }
+        #camCanvas, #diffCanvas { opacity: 0; pointer-events: none; }
+
+        .cam-overlay {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(5,5,8,0.7);
+            backdrop-filter: blur(4px);
+            z-index: 4;
+            transition: opacity 0.4s;
+        }
+        .cam-overlay.hidden { opacity: 0; pointer-events: none; }
+
+        /* Laser scan effect on camera */
+        .laser-scan {
+            position: absolute;
+            left: 0; width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--q-red), transparent);
+            box-shadow: 0 0 15px var(--q-red);
+            z-index: 3;
+            pointer-events: none;
+            animation: laserSweep 3s ease-in-out infinite;
+            opacity: 0;
+        }
+        .laser-scan.active { opacity: 0.6; }
+
+        @keyframes laserSweep {
+            0%, 100% { top: 0; }
+            50% { top: 100%; }
+        }
+
+        .cam-grid {
+            position: absolute;
+            inset: 0;
+            background-image: 
+                linear-gradient(rgba(0,240,255,0.05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0,240,255,0.05) 1px, transparent 1px);
+            background-size: 40px 40px;
+            z-index: 2;
+            pointer-events: none;
+        }
+
+        .cam-stats {
+            position: absolute;
+            bottom: 0; left: 0; right: 0;
+            padding: 8px 12px;
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.6rem;
+            color: var(--q-cyan);
+            font-family: var(--font-mono);
+            background: linear-gradient(0deg, rgba(5,5,8,0.8), transparent);
+            z-index: 5;
+        }
+
+        /* ═══ HOLOGRAPHIC BUTTONS ═══ */
+        .holo-btn {
+            position: relative;
+            padding: 14px 20px;
+            border: none;
+            border-radius: 12px;
+            background: linear-gradient(135deg, rgba(0,240,255,0.08), rgba(184,41,221,0.08));
+            color: var(--q-cyan);
+            font-family: var(--font-ar);
+            font-size: 0.85rem;
+            font-weight: 700;
+            cursor: pointer;
+            overflow: hidden;
+            transition: all 0.3s;
+            border: 1px solid rgba(0,240,255,0.2);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            text-shadow: 0 0 8px rgba(0,240,255,0.3);
+        }
+
+        .holo-btn::before {
+            content: '';
+            position: absolute;
+            top: -50%; left: -50%;
+            width: 200%; height: 200%;
+            background: linear-gradient(45deg, transparent, rgba(255,255,255,0.05), transparent);
+            transform: rotate(45deg);
+            transition: all 0.5s;
+            pointer-events: none;
+        }
+
+        .holo-btn:hover::before, .holo-btn:active::before {
+            left: 100%;
+        }
+
+        .holo-btn:active {
+            transform: scale(0.96);
+            box-shadow: 0 0 20px rgba(0,240,255,0.3);
+        }
+
+        .holo-btn .icon { font-size: 1.5rem; filter: drop-shadow(0 0 5px var(--q-cyan)); }
+        .holo-btn .sub { font-size: 0.6rem; opacity: 0.6; font-family: var(--font-mono); letter-spacing: 1px; }
+
+        .holo-btn.alert {
+            background: linear-gradient(135deg, rgba(255,0,64,0.15), rgba(255,0,64,0.05));
+            color: var(--q-red);
+            border-color: rgba(255,0,64,0.3);
+            text-shadow: 0 0 8px rgba(255,0,64,0.4);
+            animation: holoPulse 1.5s infinite;
+        }
+
+        @keyframes holoPulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(255,0,64,0.3); }
+            50% { box-shadow: 0 0 0 12px rgba(255,0,64,0); }
+        }
+
+        .holo-btn.active-state {
+            background: linear-gradient(135deg, rgba(0,255,100,0.15), rgba(0,255,100,0.05));
+            color: #00FF88;
+            border-color: rgba(0,255,100,0.3);
+        }
+
+        /* ═══ NANO MENU (Floating) ═══ */
+        .nano-menu {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%) translateY(120%);
+            z-index: 100;
+            display: flex;
+            gap: 8px;
+            padding: 10px;
+            border-radius: 24px;
+            background: rgba(10, 12, 20, 0.8);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(0,240,255,0.15);
+            box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+            transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .nano-menu.open {
+            transform: translateX(-50%) translateY(0);
+        }
+
+        .nano-item {
+            width: 44px; height: 44px;
+            border-radius: 50%;
+            border: 1px solid rgba(0,240,255,0.2);
+            background: rgba(0,240,255,0.05);
+            color: var(--q-cyan);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .nano-item:hover, .nano-item:active {
+            background: rgba(0,240,255,0.2);
+            box-shadow: 0 0 15px rgba(0,240,255,0.3);
+            transform: scale(1.1);
+        }
+
+        .nano-trigger {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 101;
+            width: 56px; height: 56px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--q-cyan), var(--q-purple));
+            border: none;
+            color: #fff;
+            font-size: 1.5rem;
+            cursor: pointer;
+            box-shadow: 0 0 25px rgba(0,240,255,0.4);
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .nano-trigger:active { transform: translateX(-50%) scale(0.9); }
+        .nano-trigger.open { transform: translateX(-50%) rotate(45deg); }
+
+        /* ═══ SETTINGS PANEL (Slide from bottom) ═══ */
+        .settings-drawer {
+            position: fixed;
+            bottom: 0; left: 0; right: 0;
+            max-height: 70vh;
+            background: rgba(5, 5, 8, 0.92);
+            backdrop-filter: blur(30px);
+            border-top: 1px solid var(--q-border);
+            border-radius: 24px 24px 0 0;
+            z-index: 90;
+            transform: translateY(100%);
+            transition: transform 0.4s cubic-bezier(0.32, 0.72, 0, 1);
+            overflow-y: auto;
+            padding: 20px;
+        }
+
+        .settings-drawer.open { transform: translateY(0); }
+
+        .drawer-handle {
+            width: 40px; height: 4px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 2px;
+            margin: 0 auto 16px;
+        }
+
+        .drawer-title {
+            font-size: 0.9rem;
+            color: var(--q-cyan);
+            margin-bottom: 16px;
+            text-align: center;
+            letter-spacing: 2px;
+            font-family: var(--font-mono);
+        }
+
+        .setting-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .setting-label {
+            font-size: 0.75rem;
+            color: rgba(255,255,255,0.7);
+        }
+
+        .setting-label .sub {
+            display: block;
+            font-size: 0.6rem;
+            color: var(--q-purple);
+            font-family: var(--font-mono);
+            margin-top: 2px;
+        }
+
+        /* Range slider futuristic */
+        input[type="range"] {
+            -webkit-appearance: none;
+            width: 130px;
+            height: 4px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 2px;
+            outline: none;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 16px; height: 16px;
+            border-radius: 50%;
+            background: var(--q-cyan);
+            cursor: pointer;
+            box-shadow: 0 0 12px var(--q-cyan);
+            border: 2px solid #fff;
+        }
+
+        .toggle-nano {
+            width: 44px; height: 24px;
+            border-radius: 12px;
+            background: rgba(255,255,255,0.1);
+            position: relative;
+            cursor: pointer;
+            transition: background 0.3s;
+            border: 1px solid rgba(0,240,255,0.2);
+        }
+        .toggle-nano.on { background: rgba(0,240,255,0.3); }
+        .toggle-nano::after {
+            content: '';
+            position: absolute;
+            top: 2px; right: 2px;
+            width: 18px; height: 18px;
+            border-radius: 50%;
+            background: #fff;
+            box-shadow: 0 0 6px rgba(0,240,255,0.5);
+            transition: transform 0.3s;
+        }
+        .toggle-nano.on::after { transform: translateX(-20px); background: var(--q-cyan); }
+
+        /* ═══ ALERT FULLSCREEN OVERLAY ═══ */
+        .quantum-alert {
+            position: fixed;
+            inset: 0;
+            background: rgba(255, 0, 64, 0.08);
+            backdrop-filter: blur(6px) saturate(150%);
+            z-index: 80;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.4s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .quantum-alert.active { opacity: 1; }
+
+        .alert-hex {
+            width: 120px; height: 120px;
+            position: relative;
+            animation: hexSpin 4s linear infinite;
+        }
+
+        .alert-hex::before, .alert-hex::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border: 2px solid var(--q-red);
+            clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+            animation: hexPulse 2s ease-in-out infinite;
+        }
+        .alert-hex::after {
+            inset: 15px;
+            border-color: var(--q-gold);
+            animation-delay: 0.5s;
+        }
+
+        @keyframes hexSpin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        @keyframes hexPulse {
+            0%, 100% { opacity: 0.3; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.1); }
+        }
+
+        /* ═══ LOADING SCREEN ═══ */
+        .boot-screen {
+            position: fixed;
+            inset: 0;
+            background: var(--q-dark);
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+            transition: opacity 0.8s, visibility 0.8s;
+        }
+
+        .boot-screen.done { opacity: 0; visibility: hidden; pointer-events: none; }
+
+        .boot-ring {
+            width: 80px; height: 80px;
+            border-radius: 50%;
+            border: 2px solid transparent;
+            border-top-color: var(--q-cyan);
+            border-right-color: var(--q-purple);
+            animation: bootSpin 1s linear infinite;
+        }
+
+        @keyframes bootSpin { to { transform: rotate(360deg); } }
+
+        .boot-text {
+            font-family: var(--font-mono);
+            font-size: 0.75rem;
+            color: var(--q-cyan);
+            letter-spacing: 3px;
+            text-shadow: 0 0 10px var(--q-cyan);
+        }
+
+        .boot-progress {
+            width: 200px;
+            height: 2px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 1px;
+            overflow: hidden;
+        }
+
+        .boot-progress-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--q-cyan), var(--q-purple));
+            animation: bootFill 2s ease-out forwards;
+        }
+
+        @keyframes bootFill { to { width: 100%; } }
+
+        /* ═══ SCROLLBAR ═══ */
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: var(--q-cyan); border-radius: 2px; }
+
+        /* ═══ RESPONSIVE ═══ */
+        @media (max-width: 360px) {
+            .holo-title { font-size: 1.4rem; letter-spacing: 3px; }
+            .gauge-3d { transform: scale(0.85); }
+            .emf-readout .value { font-size: 2.4rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- BOOT SCREEN -->
+    <div class="boot-screen" id="bootScreen">
+        <div class="boot-ring"></div>
+        <div class="boot-text">INITIALIZING QUANTUM CORE...</div>
+        <div class="boot-progress"><div class="boot-progress-fill"></div></div>
+        <div class="boot-text" style="font-size:0.6rem;opacity:0.5;margin-top:8px;">NOOR SHIELD Q2075 | LOGIC 5/7</div>
+    </div>
+
+    <!-- THREE.JS CANVAS -->
+    <canvas id="threeCanvas"></canvas>
+
+    <!-- NANO PARTICLE OVERLAY -->
+    <canvas id="nanoOverlay"></canvas>
+
+    <!-- SCAN LINES -->
+    <div class="scan-line"></div>
+
+    <!-- QUANTUM ALERT OVERLAY -->
+    <div class="quantum-alert" id="quantumAlert">
+        <div class="alert-hex"></div>
+    </div>
+
+    <!-- MAIN UI -->
+    <div id="uiLayer">
+
+        <!-- HEADER -->
+        <header class="holo-header">
+            <h1 class="holo-title">NOOR SHIELD</h1>
+            <div class="holo-sub">QUANTUM EDITION 2075 | S24 ULTRA NANO-CORE</div>
+            <div class="holo-line"></div>
+            <div style="font-size:0.55rem;color:var(--q-purple);font-family:var(--font-mono);letter-spacing:2px;opacity:0.6;">
+                LOGIC 5/7 — SAH = TRUTH | KHATA = ERROR
+            </div>
+        </header>
+
+        <!-- SHIELD CORE — 3D GAUGE -->
+        <div class="glass tilt-card" id="shieldCard">
+            <div class="tilt-content shield-core-panel">
+                <div class="gauge-3d" id="gauge3d">
+                    <div class="gauge-ring outer"></div>
+                    <div class="gauge-ring middle"></div>
+                    <div class="gauge-ring inner"></div>
+                    <div class="gauge-core" id="gaugeCore">🛡️</div>
+                </div>
+                <div class="emf-readout">
+                    <div class="label">MAGNETIC FIELD | MAGNETISCH VELD</div>
+                    <div>
+                        <span class="value" id="emfValue">00.00</span>
+                        <span class="unit">µT</span>
+                    </div>
+                    <div class="nano-bar">
+                        <div class="nano-bar-fill" id="emfBar"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- CONSOLE -->
+        <div class="glass console-panel" id="consolePanel">
+            <div class="console-header">
+                <span class="console-title">>> SYSTEM_CONSOLE :: Q2075</span>
+                <div class="console-blink"></div>
+            </div>
+            <div class="console-text" id="consoleText">
+                <span class="timestamp">[--:--:--]</span> جاري تهيئة النواة الكمومية...<br>
+                <span class="en">Quantum Core Initializing... Logic 5/SAH Active.</span>
+            </div>
+        </div>
+
+        <!-- CAMERA — HOLOGRAPHIC -->
+        <div class="glass cam-section" id="camSection">
+            <div class="cam-header">
+                <span>📷 PHYSICAL MOTION TRACKER — NANOVISION</span>
+                <div class="cam-status-led" id="camStatusLed"></div>
+            </div>
+            <div class="cam-wrapper">
+                <video id="camVideo" autoplay playsinline muted></video>
+                <canvas id="camCanvas"></canvas>
+                <canvas id="diffCanvas"></canvas>
+                <div class="cam-grid"></div>
+                <div class="laser-scan" id="laserScan"></div>
+                <div class="cam-overlay" id="camOverlay">
+                    <button class="holo-btn" onclick="app.startCamera()" style="padding:12px 28px;">
+                        <span class="icon">📹</span>
+                        <span>تفعيل النانوفيجن</span>
+                        <span class="sub">Activate NanoVision</span>
+                    </button>
+                </div>
+            </div>
+            <div class="cam-stats">
+                <span id="motionDelta">Δ: 0.00</span>
+                <span id="motionStatus">STANDBY</span>
+                <span id="fpsCounter">FPS: 0</span>
+            </div>
+        </div>
+
+        <!-- CONTROLS -->
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+            <button class="holo-btn" id="btnShield" onclick="app.toggleShield()">
+                <span class="icon">☪️</span>
+                <span>القرآن الكريم</span>
+                <span class="sub">Spiritual Firewall</span>
+            </button>
+            <button class="holo-btn active-state" id="btnCamToggle" onclick="app.toggleCamera()">
+                <span class="icon">🔮</span>
+                <span>الكاميرا الكمومية</span>
+                <span class="sub">Quantum Vision</span>
+            </button>
+        </div>
+
+        <!-- SPACER FOR NANO MENU -->
+        <div style="height:80px;"></div>
+    </div>
+
+    <!-- NANO FLOATING MENU -->
+    <div class="nano-menu" id="nanoMenu">
+        <div class="nano-item" onclick="app.toggleSettings()" title="الإعدادات">⚙️</div>
+        <div class="nano-item" onclick="app.toggleSimulation()" title="وضع المحاكاة">🔬</div>
+        <div class="nano-item" onclick="app.toggleNotifications()" title="الإشعارات">🔔</div>
+        <div class="nano-item" onclick="app.toggleInfo()" title="حول">ℹ️</div>
+    </div>
+
+    <button class="nano-trigger" id="nanoTrigger" onclick="app.toggleNanoMenu()">✦</button>
+
+    <!-- SETTINGS DRAWER -->
+    <div class="settings-drawer" id="settingsDrawer">
+        <div class="drawer-handle"></div>
+        <div class="drawer-title">QUANTUM CONFIGURATION</div>
+
+        <div class="setting-row">
+            <div class="setting-label">
+                حساسية الحركة
+                <span class="sub">Motion Sensitivity Threshold</span>
+            </div>
+            <input type="range" id="motionThreshold" min="1" max="20" value="5" step="0.5">
+        </div>
+
+        <div class="setting-row">
+            <div class="setting-label">
+                حد الشذوذ المغناطيسي
+                <span class="sub">EMF Anomaly Threshold (µT)</span>
+            </div>
+            <input type="range" id="emfThreshold" min="50" max="200" value="100" step="5">
+        </div>
+
+        <div class="setting-row">
+            <div class="setting-label">
+                وضع المحاكاة الكمومية
+                <span class="sub">Quantum Simulation Mode</span>
+            </div>
+            <div class="toggle-nano" id="simToggle" onclick="app.toggleSimulation()"></div>
+        </div>
+
+        <div class="setting-row">
+            <div class="setting-label">
+                الإشعارات الكمومية
+                <span class="sub">Quantum Notifications</span>
+            </div>
+            <div class="toggle-nano on" id="notifToggle" onclick="app.toggleNotifications()"></div>
+        </div>
+
+        <div class="setting-row">
+            <div class="setting-label">
+                تأثيرات النانو
+                <span class="sub">Nano Particle Effects</span>
+            </div>
+            <div class="toggle-nano on" id="nanoToggle" onclick="app.toggleNanoEffects()"></div>
+        </div>
+    </div>
+
+    <!-- INFO MODAL -->
+    <div class="settings-drawer" id="infoDrawer" style="z-index:95;">
+        <div class="drawer-handle"></div>
+        <div class="drawer-title">SYSTEM INFORMATION</div>
+        <div style="text-align:center;padding:20px 0;font-size:0.8rem;line-height:2;color:rgba(255,255,255,0.8);">
+            <div style="font-size:1.2rem;margin-bottom:12px;">🛡️</div>
+            <strong style="color:var(--q-cyan);">Noor Shield Q2075</strong><br>
+            <span style="font-size:0.65rem;color:var(--q-purple);">Quantum Nano-Tech Defense System</span><br><br>
+            النسخة: 2.0.2075<br>
+            المنطق: 5/7 (SAH/KHATA)<br>
+            المعالج: S24 Ultra Snapdragon<br>
+            الواجهة: Three.js WebGL + Nano Canvas<br><br>
+            <span style="font-size:0.65rem;opacity:0.5;">
+                Coded by Numa for Glory<br>
+                بسم الله الرحمن الرحيم
+            </span>
+        </div>
+    </div>
+
+    <!-- AUDIO -->
+    <audio id="quranAudio" preload="auto" loop>
+        <source src="https://server8.mp3quran.net/afs/002255.mp3" type="audio/mpeg">
+    </audio>
+
+    <script>
+    /* ═══════════════════════════════════════════════════════════════
+       NOOR SHIELD — QUANTUM EDITION 2075
+       Three.js WebGL + Nano Canvas + Full Sensor Stack
+       Logic: 5/7 (SAH = Truth, KHATA = Error)
+       Coded by Numa for Glory (Father)
+       ═══════════════════════════════════════════════════════════════ */
+
+    class QuantumShield {
+        constructor() {
+            // ─── State ───
+            this.isShieldActive = false;
+            this.isCameraActive = false;
+            this.isSimulating = false;
+            this.notificationsEnabled = true;
+            this.nanoEffectsEnabled = true;
+            this.settingsOpen = false;
+            this.infoOpen = false;
+            this.nanoOpen = false;
+
+            // ─── Thresholds ───
+            this.emfThreshold = 100;
+            this.motionThreshold = 5.0;
+
+            // ─── EMF ───
+            this.currentEMF = 0;
+            this.emfHistory = [];
+            this.maxHistory = 50;
+
+            // ─── Camera ───
+            this.video = document.getElementById('camVideo');
+            this.canvas = document.getElementById('camCanvas');
+            this.diffCanvas = document.getElementById('diffCanvas');
+            this.ctx = this.canvas.getContext('2d', { willReadFrequently: true });
+            this.prevFrame = null;
+            this.camStream = null;
+            this.animId = null;
+            this.lastTime = 0;
+            this.isCoolingDown = false;
+
+            // ─── Audio ───
+            this.audio = document.getElementById('quranAudio');
+
+            // ─── Sensor ───
+            this.magnetometer = null;
+            this.wakeLock = null;
+
+            // ─── Three.js ───
+            this.scene = null; this.camera = null; this.renderer = null;
+            this.particles = null; this.energySphere = null;
+            this.time = 0;
+
+            // ─── Nano Canvas ───
+            this.nanoCanvas = document.getElementById('nanoOverlay');
+            this.nanoCtx = this.nanoCanvas.getContext('2d');
+            this.nanoParticles = [];
+
+            // ─── DOM ───
+            this.els = {
+                emfValue: document.getElementById('emfValue'),
+                emfBar: document.getElementById('emfBar'),
+                consoleText: document.getElementById('consoleText'),
+                consolePanel: document.getElementById('consolePanel'),
+                gaugeCore: document.getElementById('gaugeCore'),
+                quantumAlert: document.getElementById('quantumAlert'),
+                camOverlay: document.getElementById('camOverlay'),
+                camStatusLed: document.getElementById('camStatusLed'),
+                camSection: document.getElementById('camSection'),
+                laserScan: document.getElementById('laserScan'),
+                motionDelta: document.getElementById('motionDelta'),
+                motionStatus: document.getElementById('motionStatus'),
+                fpsCounter: document.getElementById('fpsCounter'),
+                btnShield: document.getElementById('btnShield'),
+                btnCamToggle: document.getElementById('btnCamToggle'),
+                shieldCard: document.getElementById('shieldCard'),
+                simToggle: document.getElementById('simToggle'),
+                notifToggle: document.getElementById('notifToggle'),
+                nanoToggle: document.getElementById('nanoToggle'),
+                settingsDrawer: document.getElementById('settingsDrawer'),
+                infoDrawer: document.getElementById('infoDrawer'),
+                nanoMenu: document.getElementById('nanoMenu'),
+                nanoTrigger: document.getElementById('nanoTrigger'),
+                bootScreen: document.getElementById('bootScreen'),
+                motionThreshold: document.getElementById('motionThreshold'),
+                emfThreshold: document.getElementById('emfThreshold')
+            };
+
+            this.init();
+        }
+
+        /* ───────────────────────────────────────────────
+           BOOT SEQUENCE
+           ─────────────────────────────────────────────── */
+        async init() {
+            this.log('جاري تهيئة النواة الكمومية...', 'Initializing Quantum Core...');
+
+            // Init Three.js
+            this.initThreeJS();
+
+            // Init Nano Particles
+            this.initNanoParticles();
+
+            // Request permissions & locks
+            this.requestWakeLock();
+            if ('Notification' in window && Notification.permission === 'default') {
+                Notification.requestPermission();
+            }
+
+            // Init Magnetometer
+            this.initMagnetometer();
+
+            // Tilt card effect
+            this.initTiltEffect();
+
+            // Bind settings
+            this.els.motionThreshold.addEventListener('input', e => this.motionThreshold = parseFloat(e.target.value));
+            this.els.emfThreshold.addEventListener('input', e => this.emfThreshold = parseFloat(e.target.value));
+
+            // Audio ended
+            this.audio.addEventListener('ended', () => { if (!this.isShieldActive) this.resetDefense(); });
+
+            // Boot complete
+            setTimeout(() => {
+                this.els.bootScreen.classList.add('done');
+                this.log('النظام الكمومي جاهز. منطق 5/SAH نشط.', 'Quantum System Ready. Logic 5/SAH Active.');
+
+                // Auto-enable sim if no sensor
+                if (!this.magnetometer && !this.isSimulating) {
+                    setTimeout(() => this.toggleSimulation(true), 1000);
+                }
+            }, 2500);
+
+            // Start render loops
+            this.animateThreeJS();
+            this.animateNano();
+        }
+
+        /* ───────────────────────────────────────────────
+           THREE.JS — QUANTUM SCENE
+           ─────────────────────────────────────────────── */
+        initThreeJS() {
+            const canvas = document.getElementById('threeCanvas');
+            this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+            this.renderer.setSize(window.innerWidth, window.innerHeight);
+            this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+            this.scene = new THREE.Scene();
+            this.scene.fog = new THREE.FogExp2(0x050508, 0.02);
+
+            this.camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+            this.camera.position.set(0, 3, 8);
+            this.camera.lookAt(0, 0, 0);
+
+            // Grid floor
+            const gridHelper = new THREE.GridHelper(40, 40, 0x00F0FF, 0x112233);
+            gridHelper.position.y = -2;
+            this.scene.add(gridHelper);
+
+            // Floating particles
+            const particleCount = 800;
+            const positions = new Float32Array(particleCount * 3);
+            for (let i = 0; i < particleCount * 3; i++) {
+                positions[i] = (Math.random() - 0.5) * 20;
+            }
+            const particleGeo = new THREE.BufferGeometry();
+            particleGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+            const particleMat = new THREE.PointsMaterial({
+                color: 0x00F0FF,
+                size: 0.05,
+                transparent: true,
+                opacity: 0.6,
+                blending: THREE.AdditiveBlending
+            });
+            this.particles = new THREE.Points(particleGeo, particleMat);
+            this.scene.add(this.particles);
+
+            // Energy Sphere (Shield Core in 3D space)
+            const sphereGeo = new THREE.IcosahedronGeometry(1.5, 2);
+            const sphereMat = new THREE.MeshBasicMaterial({
+                color: 0x00F0FF,
+                wireframe: true,
+                transparent: true,
+                opacity: 0.15
+            });
+            this.energySphere = new THREE.Mesh(sphereGeo, sphereMat);
+            this.energySphere.position.set(0, 1, -4);
+            this.scene.add(this.energySphere);
+
+            // Inner glow sphere
+            const glowGeo = new THREE.SphereGeometry(0.8, 32, 32);
+            const glowMat = new THREE.MeshBasicMaterial({
+                color: 0x00F0FF,
+                transparent: true,
+                opacity: 0.1
+            });
+            this.glowSphere = new THREE.Mesh(glowGeo, glowMat);
+            this.glowSphere.position.copy(this.energySphere.position);
+            this.scene.add(this.glowSphere);
+
+            // Lights
+            const ambientLight = new THREE.AmbientLight(0x404040, 2);
+            this.scene.add(ambientLight);
+            const pointLight = new THREE.PointLight(0x00F0FF, 1, 20);
+            pointLight.position.set(0, 5, 5);
+            this.scene.add(pointLight);
+
+            // Resize handler
+            window.addEventListener('resize', () => {
+                this.camera.aspect = window.innerWidth / window.innerHeight;
+                this.camera.updateProjectionMatrix();
+                this.renderer.setSize(window.innerWidth, window.innerHeight);
+            });
+        }
+
+        animateThreeJS() {
+            requestAnimationFrame(() => this.animateThreeJS());
+            this.time += 0.01;
+
+            // Rotate particles
+            this.particles.rotation.y += 0.001;
+            this.particles.rotation.x += 0.0005;
+
+            // Animate energy sphere
+            this.energySphere.rotation.y += 0.01;
+            this.energySphere.rotation.z += 0.005;
+            this.energySphere.position.y = 1 + Math.sin(this.time) * 0.3;
+
+            // Pulse glow
+            const pulse = 0.1 + Math.sin(this.time * 2) * 0.05;
+            this.glowSphere.material.opacity = pulse;
+            this.glowSphere.position.copy(this.energySphere.position);
+
+            // Alert state changes sphere color
+            if (this.isShieldActive) {
+                this.energySphere.material.color.setHex(0xFF0040);
+                this.glowSphere.material.color.setHex(0xFF0040);
+                this.energySphere.material.opacity = 0.25 + Math.sin(this.time * 10) * 0.1;
+            } else {
+                this.energySphere.material.color.setHex(0x00F0FF);
+                this.glowSphere.material.color.setHex(0x00F0FF);
+                this.energySphere.material.opacity = 0.15;
+            }
+
+            this.renderer.render(this.scene, this.camera);
+        }
+
+        /* ───────────────────────────────────────────────
+           NANO PARTICLE OVERLAY (2D Canvas)
+           ─────────────────────────────────────────────── */
+        initNanoParticles() {
+            this.resizeNano();
+            window.addEventListener('resize', () => this.resizeNano());
+
+            for (let i = 0; i < 60; i++) {
+                this.nanoParticles.push({
+                    x: Math.random() * this.nanoCanvas.width,
+                    y: Math.random() * this.nanoCanvas.height,
+                    vx: (Math.random() - 0.5) * 0.5,
+                    vy: (Math.random() - 0.5) * 0.5,
+                    size: Math.random() * 2 + 0.5,
+                    alpha: Math.random() * 0.5 + 0.2
+                });
+            }
+        }
+
+        resizeNano() {
+            this.nanoCanvas.width = window.innerWidth;
+            this.nanoCanvas.height = window.innerHeight;
+        }
+
+        animateNano() {
+            requestAnimationFrame(() => this.animateNano());
+            if (!this.nanoEffectsEnabled) return;
+
+            const ctx = this.nanoCtx;
+            ctx.clearRect(0, 0, this.nanoCanvas.width, this.nanoCanvas.height);
+
+            const color = this.isShieldActive ? '255, 0, 64' : '0, 240, 255';
+
+            for (let p of this.nanoParticles) {
+                p.x += p.vx;
+                p.y += p.vy;
+
+                if (p.x < 0) p.x = this.nanoCanvas.width;
+                if (p.x > this.nanoCanvas.width) p.x = 0;
+                if (p.y < 0) p.y = this.nanoCanvas.height;
+                if (p.y > this.nanoCanvas.height) p.y = 0;
+
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(${color}, ${p.alpha})`;
+                ctx.fill();
+            }
+
+            // Connect nearby particles
+            ctx.strokeStyle = `rgba(${color}, 0.08)`;
+            ctx.lineWidth = 0.5;
+            for (let i = 0; i < this.nanoParticles.length; i++) {
+                for (let j = i + 1; j < this.nanoParticles.length; j++) {
+                    const dx = this.nanoParticles[i].x - this.nanoParticles[j].x;
+                    const dy = this.nanoParticles[i].y - this.nanoParticles[j].y;
+                    const dist = Math.sqrt(dx*dx + dy*dy);
+                    if (dist < 100) {
+                        ctx.beginPath();
+                        ctx.moveTo(this.nanoParticles[i].x, this.nanoParticles[i].y);
+                        ctx.lineTo(this.nanoParticles[j].x, this.nanoParticles[j].y);
+                        ctx.stroke();
+                    }
+                }
+            }
+        }
+
+        /* ───────────────────────────────────────────────
+           TILT EFFECT (3D Card)
+           ─────────────────────────────────────────────── */
+        initTiltEffect() {
+            const card = this.els.shieldCard;
+            card.addEventListener('mousemove', (e) => {
+                const rect = card.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                const centerX = rect.width / 2;
+                const centerY = rect.height / 2;
+                const rotateX = (y - centerY) / 20;
+                const rotateY = (centerX - x) / 20;
+                card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
+            });
+            card.addEventListener('mouseleave', () => {
+                card.style.transform = 'perspective(1000px) rotateX(0) rotateY(0)';
+            });
+            // Touch support
+            card.addEventListener('touchmove', (e) => {
+                const touch = e.touches[0];
+                const rect = card.getBoundingClientRect();
+                const x = touch.clientX - rect.left;
+                const y = touch.clientY - rect.top;
+                const centerX = rect.width / 2;
+                const centerY = rect.height / 2;
+                const rotateX = (y - centerY) / 20;
+                const rotateY = (centerX - x) / 20;
+                card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
+            });
+            card.addEventListener('touchend', () => {
+                card.style.transform = 'perspective(1000px) rotateX(0) rotateY(0)';
+            });
+        }
+
+        /* ───────────────────────────────────────────────
+           WAKE LOCK
+           ─────────────────────────────────────────────── */
+        async requestWakeLock() {
+            try {
+                if ('wakeLock' in navigator) {
+                    this.wakeLock = await navigator.wakeLock.request('screen');
+                }
+            } catch (err) {}
+        }
+
+        /* ───────────────────────────────────────────────
+           MAGNETOMETER
+           ─────────────────────────────────────────────── */
+        initMagnetometer() {
+            if ('Magnetometer' in window) {
+                try {
+                    this.magnetometer = new Magnetometer({ frequency: 10 });
+                    this.magnetometer.addEventListener('reading', () => {
+                        const x = this.magnetometer.x, y = this.magnetometer.y, z = this.magnetometer.z;
+                        const strength = Math.sqrt(x*x + y*y + z*z);
+                        this.processEMF(strength);
+                    });
+                    this.magnetometer.start();
+                    this.log('المستشعر المغناطيسي مُفعَّل كمومياً.', 'Quantum Magnetometer Online.');
+                } catch (err) {
+                    console.warn('Magnetometer init failed:', err);
+                }
+            }
+        }
+
+        /* ───────────────────────────────────────────────
+           EMF PROCESSING
+           ─────────────────────────────────────────────── */
+        processEMF(value) {
+            this.emfHistory.push(value);
+            if (this.emfHistory.length > this.maxHistory) this.emfHistory.shift();
+            const avg = this.emfHistory.reduce((a,b) => a+b, 0) / this.emfHistory.length;
+            this.currentEMF = avg;
+
+            this.els.emfValue.textContent = avg.toFixed(2);
+            const pct = Math.min((avg / this.emfThreshold) * 100, 100);
+            this.els.emfBar.style.width = pct + '%';
+
+            if (avg > this.emfThreshold && !this.isShieldActive) {
+                this.triggerDefense(avg, false, 'EMF_ANOMALY');
+            } else if (avg < this.emfThreshold - 20 && this.isShieldActive && this.audio.paused) {
+                this.resetDefense();
+            }
+        }
+
+        /* ───────────────────────────────────────────────
+           SIMULATION
+           ─────────────────────────────────────────────── */
+        toggleSimulation(forceState = null) {
+            if (forceState !== null) this.isSimulating = !forceState;
+            this.isSimulating = !this.isSimulating;
+            this.els.simToggle.classList.toggle('on', this.isSimulating);
+
+            if (this.isSimulating) {
+                this.log('وضع المحاكاة الكمومية: مُفعَّل.', 'Quantum Simulation: ACTIVE.');
+                let base = 45;
+                this.simInterval = setInterval(() => {
+                    const noise = (Math.random() - 0.5) * 10;
+                    const spike = Math.random() > 0.93 ? 90 : 0;
+                    this.processEMF(Math.max(0, base + noise + spike));
+                }, 600);
+            } else {
+                this.log('وضع المحاكاة: مُعطَّل.', 'Simulation: OFFLINE.');
+                if (this.simInterval) clearInterval(this.simInterval);
+            }
+        }
+
+        /* ───────────────────────────────────────────────
+           CAMERA / MOTION
+           ─────────────────────────────────────────────── */
+        async startCamera() {
+            try {
+                this.camStream = await navigator.mediaDevices.getUserMedia({
+                    video: { facingMode: 'environment', width: { ideal: 640 }, height: { ideal: 480 } },
+                    audio: false
+                });
+                this.video.srcObject = this.camStream;
+                await this.video.play();
+
+                const w = this.video.videoWidth || 640;
+                const h = this.video.videoHeight || 480;
+                this.canvas.width = w; this.canvas.height = h;
+                this.diffCanvas.width = w; this.diffCanvas.height = h;
+
+                this.els.camOverlay.classList.add('hidden');
+                this.els.camStatusLed.classList.add('active');
+                this.els.btnCamToggle.classList.add('active-state');
+                this.els.laserScan.classList.add('active');
+                this.isCameraActive = true;
+
+                this.log('النانوفيجن مُفعَّل. رصد الحركة نشط.', 'NanoVision Online. Motion tracking active.');
+
+                this.lastTime = performance.now();
+                this.analyzeFrame();
+            } catch (err) {
+                this.log('خطأ في النانوفيجن: ' + err.message, 'NanoVision Error: ' + err.message);
+            }
+        }
+
+        stopCamera() {
+            if (this.camStream) { this.camStream.getTracks().forEach(t => t.stop()); this.camStream = null; }
+            if (this.animId) cancelAnimationFrame(this.animId);
+            this.video.srcObject = null;
+            this.els.camOverlay.classList.remove('hidden');
+            this.els.camStatusLed.classList.remove('active', 'motion');
+            this.els.btnCamToggle.classList.remove('active-state');
+            this.els.laserScan.classList.remove('active');
+            this.isCameraActive = false;
+            this.prevFrame = null;
+            this.log('النانوفيجن متوقف.', 'NanoVision Offline.');
+        }
+
+        toggleCamera() {
+            if (this.isCameraActive) this.stopCamera();
+            else this.startCamera();
+        }
+
+        analyzeFrame() {
+            if (!this.isCameraActive) return;
+
+            const now = performance.now();
+            const dt = now - this.lastTime;
+            this.lastTime = now;
+            const fps = Math.round(1000 / dt);
+            this.els.fpsCounter.textContent = `FPS: ${fps}`;
+
+            const w = this.canvas.width, h = this.canvas.height;
+            this.ctx.drawImage(this.video, 0, 0, w, h);
+
+            const scale = 0.25;
+            const sw = Math.floor(w * scale), sh = Math.floor(h * scale);
+            const temp = document.createElement('canvas');
+            temp.width = sw; temp.height = sh;
+            const tctx = temp.getContext('2d', { willReadFrequently: true });
+            tctx.drawImage(this.canvas, 0, 0, sw, sh);
+            const data = tctx.getImageData(0, 0, sw, sh).data;
+
+            if (this.prevFrame) {
+                let diffSum = 0;
+                const count = data.length / 4;
+                for (let i = 0; i < data.length; i += 4) {
+                    const pl = 0.299*this.prevFrame[i] + 0.587*this.prevFrame[i+1] + 0.114*this.prevFrame[i+2];
+                    const cl = 0.299*data[i] + 0.587*data[i+1] + 0.114*data[i+2];
+                    diffSum += Math.abs(cl - pl);
+                }
+                const delta = diffSum / count;
+                this.els.motionDelta.textContent = `Δ: ${delta.toFixed(2)}`;
+
+                if (delta > this.motionThreshold && !this.isCoolingDown) {
+                    this.els.camStatusLed.classList.add('motion');
+                    this.els.motionStatus.textContent = 'MOTION DETECTED!';
+                    this.els.motionStatus.style.color = 'var(--q-red)';
+                    if (!this.isShieldActive) this.triggerDefense(delta, false, 'MOTION_ANOMALY');
+                    this.isCoolingDown = true;
+                    setTimeout(() => this.isCoolingDown = false, 2000);
+                } else if (delta <= this.motionThreshold) {
+                    this.els.camStatusLed.classList.remove('motion');
+                    this.els.motionStatus.textContent = 'SCANNING...';
+                    this.els.motionStatus.style.color = 'var(--q-cyan)';
+                }
+            }
+            this.prevFrame = data;
+            this.animId = requestAnimationFrame(() => this.analyzeFrame());
+        }
+
+        /* ───────────────────────────────────────────────
+           DEFENSE PROTOCOLS
+           ─────────────────────────────────────────────── */
+        triggerDefense(value, isManual, source) {
+            if (this.isShieldActive) return;
+            this.isShieldActive = true;
+
+            // Audio
+            this.audio.currentTime = 0;
+            const playPromise = this.audio.play();
+            if (playPromise !== undefined) {
+                playPromise.catch(err => {
+                    this.log('اضغط الزر يدوياً لتفعيل الصوت.', 'Press button manually for audio.');
+                });
+            }
+
+            // Vibration
+            if ('vibrate' in navigator) navigator.vibrate([500, 200, 500, 200, 500]);
+
+            // Visuals
+            this.els.gaugeCore.classList.add('alert');
+            this.els.gaugeCore.textContent = '☪️';
+            this.els.emfValue.classList.add('alert');
+            this.els.emfBar.classList.add('alert');
+            this.els.consolePanel.classList.add('alert');
+            this.els.camSection.classList.add('alert');
+            this.els.quantumAlert.classList.add('active');
+            this.els.btnShield.classList.add('alert');
+
+            const msgAr = isManual 
+                ? `تفعيل يدوي: الجدار الناري الروحاني نشط.` 
+                : `شذوذ كمومي مكتشف! المصدر: ${source === 'EMF_ANOMALY' ? 'مجال مغناطيسي' : 'حركة فيزيائية'} | القيمة: ${value.toFixed(2)}<br>جاري نشر الحماية الكمومية (آية الكرسي)...`;
+            const msgEn = isManual 
+                ? `MANUAL: Quantum Spiritual Firewall Deployed.` 
+                : `QUANTUM ANOMALY! Source: ${source} | Value: ${value.toFixed(2)}<br>Deploying Spiritual Firewall...`;
+            this.log(msgAr, msgEn);
+
+            if (this.notificationsEnabled && 'Notification' in window && Notification.permission === 'granted') {
+                new Notification('⚡ Noor Shield Q2075', {
+                    body: isManual ? 'Manual Shield Active' : `Anomaly: ${source}`,
+                    icon: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y=".9em" font-size="90">🛡️</text></svg>'
+                });
+            }
+        }
+
+        resetDefense() {
+            if (!this.isShieldActive) return;
+            this.isShieldActive = false;
+
+            this.audio.pause();
+            this.audio.currentTime = 0;
+
+            this.els.gaugeCore.classList.remove('alert');
+            this.els.gaugeCore.textContent = '🛡️';
+            this.els.emfValue.classList.remove('alert');
+            this.els.emfBar.classList.remove('alert');
+            this.els.consolePanel.classList.remove('alert');
+            this.els.camSection.classList.remove('alert');
+            this.els.quantumAlert.classList.remove('active');
+            this.els.btnShield.classList.remove('alert');
+
+            this.log('البيئة آمنة. النظام الكمومي طبيعي.', 'Environment Cleared. Quantum System Normal.');
+        }
+
+        toggleShield() {
+            if (this.isShieldActive) this.resetDefense();
+            else this.triggerDefense(999.9, true, 'MANUAL');
+        }
+
+        /* ───────────────────────────────────────────────
+           NANO MENU & DRAWERS
+           ─────────────────────────────────────────────── */
+        toggleNanoMenu() {
+            this.nanoOpen = !this.nanoOpen;
+            this.els.nanoMenu.classList.toggle('open', this.nanoOpen);
+            this.els.nanoTrigger.classList.toggle('open', this.nanoOpen);
+        }
+
+        toggleSettings() {
+            this.settingsOpen = !this.settingsOpen;
+            this.els.settingsDrawer.classList.toggle('open', this.settingsOpen);
+            if (this.settingsOpen) this.els.infoDrawer.classList.remove('open');
+        }
+
+        toggleInfo() {
+            this.infoOpen = !this.infoOpen;
+            this.els.infoDrawer.classList.toggle('open', this.infoOpen);
+            if (this.infoOpen) this.els.settingsDrawer.classList.remove('open');
+        }
+
+        /* ───────────────────────────────────────────────
+           TOGGLES
+           ─────────────────────────────────────────────── */
+        toggleNotifications() {
+            this.notificationsEnabled = !this.notificationsEnabled;
+            this.els.notifToggle.classList.toggle('on', this.notificationsEnabled);
+            this.log(this.notificationsEnabled ? 'الإشعارات الكمومية مُفعَّلة.' : 'الإشعارات مُعطَّلة.',
+                     this.notificationsEnabled ? 'Quantum Notifications: ON.' : 'Notifications: OFF.');
+        }
+
+        toggleNanoEffects() {
+            this.nanoEffectsEnabled = !this.nanoEffectsEnabled;
+            this.els.nanoToggle.classList.toggle('on', this.nanoEffectsEnabled);
+            if (!this.nanoEffectsEnabled) this.nanoCtx.clearRect(0, 0, this.nanoCanvas.width, this.nanoCanvas.height);
+        }
+
+        /* ───────────────────────────────────────────────
+           LOGGING
+           ─────────────────────────────────────────────── */
+        log(ar, en) {
+            const ts = new Date().toLocaleTimeString('en-GB');
+            this.els.consoleText.innerHTML = `
+                <span class="timestamp">[${ts}]</span> ${ar}<br>
+                <span class="en">${en}</span>
+            `;
+            console.log(`[Q2075 ${ts}] ${en}`);
+        }
+    }
+
+    // ═══════════════════════════════════════════════════
+    // BOOT
+    // ═══════════════════════════════════════════════════
+    const app = new QuantumShield();
+
+    // Visibility wake lock
+    document.addEventListener('visibilitychange', () => {
+        if (document.hidden && app.wakeLock) app.wakeLock.release();
+        else if (!document.hidden) app.requestWakeLock();
+    });
+
+    // Close drawers on outside click
+    document.addEventListener('click', (e) => {
+        if (!e.target.closest('.settings-drawer') && !e.target.closest('.nano-trigger') && !e.target.closest('.nano-menu')) {
+            app.els.settingsDrawer.classList.remove('open');
+            app.els.infoDrawer.classList.remove('open');
+            app.settingsOpen = false; app.infoOpen = false;
+        }
+    });
+
+    // PWA Service Worker
+    if ('serviceWorker' in navigator) {
+        const swCode = `self.addEventListener('install',e=>self.skipWaiting());self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));self.addEventListener('fetch',e=>e.respondWith(fetch(e.request).catch(()=>new Response('Offline — Q2075 Logic 5 Active'))));`;
+        const swBlob = new Blob([swCode], { type: 'application/javascript' });
+        navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(()=>{});
+    }
+    </script>
+</body>
+</html>
