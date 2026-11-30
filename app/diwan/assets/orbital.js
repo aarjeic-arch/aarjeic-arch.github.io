@@ -23,9 +23,8 @@ function meterColor(meter) {
   return 0x8be0b0;                                         // other meters
 }
 
-const AR_DIGITS = ['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
 function arNum(n) {
-  return String(n).split('').map(d => (d >= '0' && d <= '9') ? AR_DIGITS[+d] : d).join('');
+  return String(n);   // Western digits (matches the Android GUI)
 }
 
 function getData() {
@@ -276,7 +275,7 @@ function selectPoem(mesh) {
   if (poem.rhyme) chips.push('القافية: ' + poem.rhyme);
   if (poem.lineCount) chips.push(arNum(poem.lineCount) + ' سطرًا');
   if (poem.abjad != null) chips.push('الجُمّل: ' + arNum(poem.abjad));
-  if (poem.fiveSeven) chips.push('البصمة ٥/٧: ' + arNum(poem.fiveSeven.five) + '·' + arNum(poem.fiveSeven.seven) + ' (جذر ' + arNum(poem.fiveSeven.root) + ')');
+  if (poem.fiveSeven) chips.push('البصمة 5/7: ' + arNum(poem.fiveSeven.five) + '·' + arNum(poem.fiveSeven.seven) + ' (جذر ' + arNum(poem.fiveSeven.root) + ')');
   document.getElementById('iChips').innerHTML = chips.map(c => '<span class="chip">' + c + '</span>').join('');
   document.getElementById('iRead').onclick = () => {
     if (window.NoumaBridge && window.NoumaBridge.openPoem) window.NoumaBridge.openPoem(ci, pi);

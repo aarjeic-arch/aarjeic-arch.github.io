@@ -1,11 +1,15 @@
 /* ديوان نوما — Web twin. Full reading UI + bridge shim so orbital.js runs unchanged. */
 'use strict';
 
-const AR = ['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
-const arN = n => String(n).split('').map(d => (d>='0'&&d<='9')?AR[+d]:d).join('');
+const arN = n => String(n).replace(/[٠-٩]/g, d => String(d.charCodeAt(0)-0x0660));   // → Western digits
+const TASHKEEL = /[ً-ْٰـ]/g;
+const stripTashkeel = s => (s||'').replace(TASHKEEL,'');
 
 let D = null;            // diwan object
 const FAV_KEY = 'nouma_favs_v1';
+const PREF_KEY = 'nouma_prefs_v1';
+function prefs(){ try{ return Object.assign({font:22,tashkeel:true,speed:0.85}, JSON.parse(localStorage.getItem(PREF_KEY)||'{}')); }catch(e){ return {font:22,tashkeel:true,speed:0.85}; } }
+function setPref(k,v){ try{ const p=prefs(); p[k]=v; localStorage.setItem(PREF_KEY,JSON.stringify(p)); }catch(e){} }
 
 /* ---------- favorites (localStorage, guarded) ---------- */
 function favs(){ try{ return JSON.parse(localStorage.getItem(FAV_KEY)||'[]'); }catch(e){ return []; } }
@@ -74,7 +78,7 @@ function poemCardHtml(p,ci,pi){
   if(p.rhyme) chips.push(`<span class="mchip">رويّ: ${p.rhyme}</span>`);
   if(p.lineCount) chips.push(`<span class="mchip faint">${arN(p.lineCount)} سطرًا</span>`);
   return `<div class="pcard" data-ci="${ci}" data-pi="${pi}">
-    <div class="num" style="color:${col};background:${col}22;border:1px solid ${col}88">${p.num||arN(pi+1)}</div>
+    <div class="num" style="color:${col};background:${col}22;border:1px solid ${col}88">${arN(p.num)||arN(pi+1)}</div>
     <div class="body"><div class="t">${p.title}</div><div class="chips">${chips.join('')}</div></div>
   </div>`;
 }
@@ -96,21 +100,28 @@ function renderReader(ci,pi){
   if(p.rhyme) chips.push(`<span class="mchip">القافية: ${p.rhyme}</span>`);
   if(p.lineCount) chips.push(`<span class="mchip">${arN(p.lineCount)} سطرًا</span>`);
   if(p.abjad!=null) chips.push(`<span class="mchip">الجُمّل: ${arN(p.abjad)}</span>`);
-  if(p.fiveSeven) chips.push(`<span class="mchip">بصمة ٥/٧: ${arN(p.fiveSeven.five)}·${arN(p.fiveSeven.seven)} (جذر ${arN(p.fiveSeven.root)})</span>`);
+  if(p.fiveSeven) chips.push(`<span class="mchip">بصمة 5/7: ${arN(p.fiveSeven.five)}·${arN(p.fiveSeven.seven)} (جذر ${arN(p.fiveSeven.root)})</span>`);
 
-  let body='';
-  p.stanzas.forEach(st=>{
-    st.forEach(line=>{
-      const b=splitBayt(line);
-      if(b.ajuz) body+=`<div class="bayt"><div class="hemi">${b.sadr}</div><div class="hemi">${b.ajuz}</div></div>`;
-      else body+=`<div class="bayt"><div class="hemi solo">${b.sadr}</div></div>`;
+  function versesHtml(pr){
+    let body='';
+    p.stanzas.forEach(st=>{
+      st.forEach(line=>{
+        const b=splitBayt(line);
+        let sadr=b.sadr, ajuz=b.ajuz;
+        if(!pr.tashkeel){ sadr=stripTashkeel(sadr); if(ajuz) ajuz=stripTashkeel(ajuz); }
+        const fs=`style="font-size:${pr.font}px;line-height:${Math.round(pr.font*1.85)}px"`;
+        if(ajuz) body+=`<div class="bayt"><div class="hemi" ${fs}>${sadr}</div><div class="hemi" ${fs}>${ajuz}</div></div>`;
+        else body+=`<div class="bayt"><div class="hemi solo" ${fs}>${sadr}</div></div>`;
+      });
+      body+=`<div class="divider">۩</div>`;
     });
-    body+=`<div class="divider">۩</div>`;
-  });
+    return body;
+  }
 
   const fav=isFav(keyOf(ci,pi));
   const hasPrev = pi>0 || ci>0;
   const hasNext = pi<c.poems.length-1 || ci<D.chapters.length-1;
+  const pr0=prefs();
 
   openScreenView(c.numLabel||'قراءة', `
     <div class="panel" style="border-color:${col}55">
@@ -118,37 +129,62 @@ function renderReader(ci,pi){
       <div class="rd-ch">${c.numLabel} — ${c.title}</div>
       <div class="rd-chips">${chips.join('')}</div>
     </div>
-    <div class="panel">${body}</div>
+    <div class="panel rd-tools">
+      <div class="tool-row">
+        <div class="tool-grp">
+          <button class="tbtn" id="fMinus">A−</button>
+          <span class="tval" id="fVal">${pr0.font}</span>
+          <button class="tbtn" id="fPlus">A+</button>
+        </div>
+        <div class="tool-grp">
+          <button class="tbtn ${pr0.tashkeel?'on':''}" id="tashBtn">${pr0.tashkeel?'تشكيل ✓':'بلا تشكيل'}</button>
+          <button class="tbtn" id="copyBtn">نسخ ⧉</button>
+        </div>
+      </div>
+      <div class="tool-row">
+        <button class="btn primary" id="rdRecite" style="flex:1">🔊 إلقاء صوتي</button>
+        <div class="tool-grp" id="spdGrp">
+          ${[0.7,0.85,1.0,1.15].map(s=>`<button class="tbtn spd ${Math.abs(pr0.speed-s)<0.04?'on':''}" data-s="${s}">${s}x</button>`).join('')}
+        </div>
+      </div>
+    </div>
+    <div class="panel" id="rdVerses">${versesHtml(pr0)}</div>
     <div class="rd-controls">
       <button class="btn" id="rdPrev" ${hasPrev?'':'disabled'}>▶ السابقة</button>
-      <button class="btn primary" id="rdRecite">🔊 إلقاء</button>
       <button class="btn ${fav?'active':''}" id="rdFav">${fav?'★ في المفضّلة':'☆ أضِف للمفضّلة'}</button>
       <button class="btn" id="rdNext" ${hasNext?'':'disabled'}>التالية ◀</button>
     </div>
   `, ()=>{
-    document.getElementById('rdFav').onclick=(e)=>{
-      const now=toggleFav(keyOf(ci,pi));
-      e.target.textContent=now?'★ في المفضّلة':'☆ أضِف للمفضّلة';
-      e.target.classList.toggle('active',now);
-    };
+    const reVerses=()=>{ document.getElementById('rdVerses').innerHTML=versesHtml(prefs()); };
+    document.getElementById('fMinus').onclick=()=>{ const v=Math.max(14,prefs().font-2); setPref('font',v); document.getElementById('fVal').textContent=v; reVerses(); };
+    document.getElementById('fPlus').onclick=()=>{ const v=Math.min(40,prefs().font+2); setPref('font',v); document.getElementById('fVal').textContent=v; reVerses(); };
+    document.getElementById('tashBtn').onclick=(e)=>{ const v=!prefs().tashkeel; setPref('tashkeel',v); e.target.textContent=v?'تشكيل ✓':'بلا تشكيل'; e.target.classList.toggle('on',v); reVerses(); };
+    document.getElementById('copyBtn').onclick=(e)=>{ copyPoem(p); e.target.textContent='تم ✓'; setTimeout(()=>e.target.textContent='نسخ ⧉',1400); };
+    document.querySelectorAll('#spdGrp .spd').forEach(el=>el.onclick=()=>{ const s=parseFloat(el.dataset.s); setPref('speed',s); document.querySelectorAll('#spdGrp .spd').forEach(x=>x.classList.remove('on')); el.classList.add('on'); });
+    document.getElementById('rdFav').onclick=(e)=>{ const now=toggleFav(keyOf(ci,pi)); e.target.textContent=now?'★ في المفضّلة':'☆ أضِف للمفضّلة'; e.target.classList.toggle('active',now); };
     document.getElementById('rdRecite').onclick=(e)=>reciteToggle(p,e.target);
     document.getElementById('rdPrev').onclick=()=>{ let n=prevPoem(ci,pi); if(n) openReader(n.ci,n.pi); };
     document.getElementById('rdNext').onclick=()=>{ let n=nextPoem(ci,pi); if(n) openReader(n.ci,n.pi); };
   });
+}
+
+function copyPoem(p){
+  const txt = p.stanzas.flat().map(l=>{ const b=splitBayt(l); return b.ajuz?`${b.sadr} … ${b.ajuz}`:b.sadr; }).join('\n');
+  try{ navigator.clipboard.writeText(p.title+'\n\n'+txt+'\n\n— من ديوان نوما'); }catch(e){}
 }
 function prevPoem(ci,pi){ if(pi>0)return{ci,pi:pi-1}; for(let c=ci-1;c>=0;c--){ if(D.chapters[c].poems.length)return{ci:c,pi:D.chapters[c].poems.length-1};} return null; }
 function nextPoem(ci,pi){ if(pi<D.chapters[ci].poems.length-1)return{ci,pi:pi+1}; for(let c=ci+1;c<D.chapters.length;c++){ if(D.chapters[c].poems.length)return{ci:c,pi:0};} return null; }
 
 /* ---------- TTS recitation (Web Speech API) ---------- */
 let ttsBtn=null;
-function stopTTS(){ try{ window.speechSynthesis.cancel(); }catch(e){} if(ttsBtn){ ttsBtn.textContent='🔊 إلقاء'; ttsBtn.classList.remove('active'); ttsBtn=null; } }
+function stopTTS(){ try{ window.speechSynthesis.cancel(); }catch(e){} if(ttsBtn){ ttsBtn.textContent='🔊 إلقاء صوتي'; ttsBtn.classList.remove('active'); ttsBtn=null; } }
 function reciteToggle(p,btn){
   if(!('speechSynthesis' in window)){ btn.textContent='غير مدعوم'; return; }
   if(ttsBtn===btn){ stopTTS(); return; }
   stopTTS();
   const text = p.stanzas.flat().map(l=>l.replace(/^\s*\d+[\.\-:]\s*/,'').replace(/\s*\.\.\.\s*|…/g,' ، ')).join(' . ');
   const u=new SpeechSynthesisUtterance(text);
-  u.lang='ar-SA'; u.rate=0.82; u.pitch=0.8;
+  u.lang='ar-SA'; u.rate=prefs().speed; u.pitch=0.8;
   const vs=window.speechSynthesis.getVoices().filter(v=>/ar/i.test(v.lang));
   if(vs.length) u.voice=vs.find(v=>/male|رجل|majed|hamed/i.test(v.name))||vs[0];
   u.onend=()=>stopTTS();
@@ -248,9 +284,9 @@ function renderJummal(b){
     <div class="panel"><input class="jin" id="jq" placeholder="اكتب كلمةً أو بيتًا…" value="بحر المجد السرمدي">
       <div class="jout" id="jout"></div>
     </div>
-    <div class="panel"><div class="ink2 just" style="line-height:2">حسابُ الجُمّل يُسقِط كلَّ حرفٍ على قيمته الأبجديّة (أبجد هوّز حطّي كلمن…)، ثم تُستخرَج «البصمة الكونيّة ٥/٧»: باقي القسمة على ٥ وعلى ٧، والجذرُ الرقميّ (جمع الأرقام حتى تصير رقمًا واحدًا) — مِفتاحٌ رمزيٌّ يربط العدد بالمعنى في ديوان نوما.</div></div>`;
+    <div class="panel"><div class="ink2 just" style="line-height:2">حسابُ الجُمّل يُسقِط كلَّ حرفٍ على قيمته الأبجديّة (أبجد هوّز حطّي كلمن…)، ثم تُستخرَج «البصمة الكونيّة 5/7»: باقي القسمة على 5 وعلى 7، والجذرُ الرقميّ (جمع الأرقام حتى تصير رقمًا واحدًا) — مِفتاحٌ رمزيٌّ يربط العدد بالمعنى في ديوان نوما.</div></div>`;
   const q=document.getElementById('jq'), out=document.getElementById('jout');
-  const run=()=>{ const t=jummal(q.value); out.innerHTML=`<div class="big">${arN(t)}</div><div class="ink2" style="margin-top:8px">البصمة ٥/٧: <b class="goldsoft">${arN(t%5)} · ${arN(t%7)}</b> &nbsp;•&nbsp; الجذر الرقميّ: <b class="goldsoft">${arN(digitalRoot(t))}</b></div>`; };
+  const run=()=>{ const t=jummal(q.value); out.innerHTML=`<div class="big">${arN(t)}</div><div class="ink2" style="margin-top:8px">البصمة 5/7: <b class="goldsoft">${arN(t%5)} · ${arN(t%7)}</b> &nbsp;•&nbsp; الجذر الرقميّ: <b class="goldsoft">${arN(digitalRoot(t))}</b></div>`; };
   q.oninput=run; run();
 }
 
@@ -295,32 +331,34 @@ function sarmadDocHtml(doc, cls){
   let blocks='';
   (doc.blocks||[]).forEach((bl,i)=>{
     if(i>0) blocks+='<div style="height:14px"></div>';
-    if(bl.h) blocks+=`<div class="h-aref goldsoft center" style="font-size:18px;margin-bottom:4px">${bl.h}</div>`;
-    if(bl.p) blocks+=`<div class="ink2 just" style="line-height:2;font-size:16px">${bl.p}</div>`;
+    if(bl.h) blocks+=`<div class="h-aref goldsoft center" style="font-size:18px;margin-bottom:4px">${arN(bl.h)}</div>`;
+    if(bl.p) blocks+=`<div class="ink2 just" style="line-height:2;font-size:16px">${arN(bl.p)}</div>`;
   });
   return `<div class="panel ${cls==='crimson'?'crimson':''}">
-    <div class="h-aref crimson-t center" style="font-size:24px">${doc.title}</div>
-    ${doc.subtitle?`<div class="ink2 center" style="margin-top:6px;line-height:1.8">${doc.subtitle}</div>`:''}
+    <div class="h-aref crimson-t center" style="font-size:24px">${arN(doc.title)}</div>
+    ${doc.subtitle?`<div class="ink2 center" style="margin-top:6px;line-height:1.8">${arN(doc.subtitle)}</div>`:''}
     <div class="divider">۩</div>${blocks}</div>`;
 }
 function openAbout(){ pushScreen(renderAbout); }
 function renderAbout(){
   const fw=(D.frontMatter&&D.frontMatter.foreword)||[];
-  openScreenView('عن الديوان', `
-    <div class="panel center">
-      <div style="font-size:40px;color:var(--gold)">۞</div>
-      <div class="h-aref" style="font-size:34px;margin-top:6px">${D.title}</div>
-      <div class="ink2" style="margin-top:4px">${D.subtitle||''}</div>
-      <div class="goldsoft" style="margin-top:6px;font-size:14px">بقلم ${D.author} • بصوت «${D.persona}»</div>
+  openScreenView('عن الديوان وبحر المجد السرمدي', `
+    <div class="panel" style="padding:0;overflow:hidden;position:relative;border-color:${'#e7c87355'}">
+      <img src="banner.jpg" alt="" style="width:100%;display:block;max-height:240px;object-fit:cover;opacity:.92">
+      <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:linear-gradient(180deg,rgba(5,6,15,.28),rgba(5,6,15,.74));padding:12px">
+        <div class="h-aref" style="font-size:38px;color:var(--ink);text-shadow:0 2px 14px #000">${D.title}</div>
+        <div class="ink2" style="margin-top:4px">${D.subtitle||''}</div>
+        <div class="goldsoft" style="margin-top:8px;font-size:14px">بقلم ${D.author} • بصوت «${D.persona}» • ${arN(D.chapters.length)} فصلًا · ${arN(allPoems().length)} قصيدة</div>
+      </div>
     </div>
     ${D.sarmad?sarmadDocHtml(D.sarmad,'crimson'):''}
     <div class="panel"><div class="h-aref gold" style="font-size:20px;margin-bottom:8px">عن التطبيق</div>
-      <div class="ink2 just" style="line-height:2">تطبيقٌ تفاعليٌّ لقراءة ديوان نوما بروحٍ كونيّة: تصفّحُ الفصول كمجرّاتٍ سابحة في فلكٍ ثلاثيّ الأبعاد، إلقاءٌ صوتيّ، بحثٌ شامل، فهارسُ للبحور والقوافي، ومِحسبةُ الجُمّل. نسخةُ الويب توأمٌ لتطبيق أندرويد بالبيانات نفسها.</div>
+      <div class="ink2 just" style="line-height:2">توأمٌ ويبٌ متطوّر لتطبيق «ديوان نوما»: فلكٌ شعريٌّ ثلاثيّ الأبعاد تدور فيه القصائد كنجومٍ مُلوّنةٍ بحسب بحورها، شعاعُ قافيةٍ يصل القصائد المتجانسة، قارئٌ احترافيّ (تكبير الخطّ، إظهار/إخفاء التشكيل، سرعات الإلقاء الصوتيّ، النسخ والمفضّلة)، بحثٌ شامل، فهارسُ للبحور والقوافي والأقسام، مِحسبةُ الجُمّل والبصمة 5/7، وشرحُ بحر المجد السرمدي. البيانات نفسها المستخدَمة في تطبيق أندرويد.</div>
     </div>
   `);
 }
 
-/* ---------- Bridge shim: lets vendor/orbital.js run unchanged ---------- */
+/* ---------- Bridge shim: lets assets/orbital.js run unchanged ---------- */
 window.NoumaBridge = {
   getDiwanJson: ()=> window.__DIWAN_JSON,
   openPoem: (ci,pi)=> openReader(ci,pi),

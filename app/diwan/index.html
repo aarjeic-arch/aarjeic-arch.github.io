@@ -100,6 +100,15 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);font-famil
 .btn.primary{background:linear-gradient(90deg,var(--gold),var(--golddeep));color:#241a00;font-weight:bold;border:none;}
 .btn.active{background:var(--crimson);color:#fff;border:none;}
 .btn:disabled{opacity:.35;cursor:default;}
+.rd-tools{padding:12px 14px;}
+.tool-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;}
+.tool-row + .tool-row{margin-top:10px;}
+.tool-grp{display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+.tbtn{padding:7px 12px;border-radius:11px;border:1px solid var(--edge);background:rgba(15,21,51,.6);color:var(--ink2);font-family:'Amiri';font-size:14px;cursor:pointer;transition:all .18s;}
+.tbtn:hover{border-color:var(--gold);color:var(--goldsoft);}
+.tbtn.on{background:rgba(231,200,115,.2);border-color:var(--gold);color:var(--goldsoft);}
+.tbtn.spd.on{background:rgba(122,160,255,.22);border-color:#7a8cff;color:#cdd6ff;}
+.tval{min-width:26px;text-align:center;color:var(--goldsoft);font-size:15px;}
 
 /* Search */
 .searchbox{width:100%;padding:14px 16px;border-radius:14px;background:rgba(15,21,51,.7);border:1px solid var(--edge);color:var(--ink);font-family:'Amiri';font-size:17px;outline:none;margin-bottom:14px;}
