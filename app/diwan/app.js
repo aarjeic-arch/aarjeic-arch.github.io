@@ -344,7 +344,7 @@ function renderAbout(){
   const fw=(D.frontMatter&&D.frontMatter.foreword)||[];
   openScreenView('عن الديوان وبحر المجد السرمدي', `
     <div class="panel" style="padding:0;overflow:hidden;position:relative;border-color:${'#e7c87355'}">
-      <img src="banner.jpg" alt="" style="width:100%;display:block;max-height:240px;object-fit:cover;opacity:.92">
+      <img src="${window.__BANNER||'banner.jpg'}" alt="" style="width:100%;display:block;max-height:240px;object-fit:cover;opacity:.92">
       <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:linear-gradient(180deg,rgba(5,6,15,.28),rgba(5,6,15,.74));padding:12px">
         <div class="h-aref" style="font-size:38px;color:var(--ink);text-shadow:0 2px 14px #000">${D.title}</div>
         <div class="ink2" style="margin-top:4px">${D.subtitle||''}</div>
@@ -372,12 +372,14 @@ window.NoumaBridge = {
 /* ---------- boot: fetch data, then load orbital ---------- */
 (async function(){
   try{
-    const r = await fetch('data/diwan.json');
-    const txt = await r.text();
+    let txt;
+    if (window.__DIWAN_JSON) { txt = window.__DIWAN_JSON; }          // single-file build (inlined)
+    else { const r = await fetch('data/diwan.json'); txt = await r.text(); }  // folder build (server)
     window.__DIWAN_JSON = txt;
     D = JSON.parse(txt);
     window.__DIWAN = D;
     D.totalPoems = allPoems().length;
+    if (window.__ORBITAL_INLINED) return;   // single-file build: orbital.js already inlined below
     // load orbital.js now that bridge + data are ready
     const s=document.createElement('script');
     s.src='assets/orbital.js';
