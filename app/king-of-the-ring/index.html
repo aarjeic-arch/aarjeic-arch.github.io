@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ملك الحلبة | King of the Ring 3D</title>
+    <meta name="description" content="لعبة ملاكمة ثلاثية الأبعاد واقعية باليدين عبر الكاميرا مع تتبع لحظي للقبضتين وخصوم بذكاء تكتيكي متقدم." />
+    <meta property="og:title" content="ملك الحلبة | King of the Ring 3D" />
+    <meta property="og:description" content="لعبة ملاكمة ثلاثية الأبعاد واقعية باليدين عبر الكاميرا مع تتبع لحظي للقبضتين وخصوم بذكاء تكتيكي متقدم." />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=Chakra+Petch:wght@500;600;700&display=swap" rel="stylesheet" />
+    <script type="module" crossorigin src="./assets/index-2_Y0RM36.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-Dhu0YA8y.css">
+  </head>
+  <body data-state="title">
+    <!-- SVG frozen-lake glass refraction filter -->
+    <svg width="0" height="0" style="position:fixed;pointer-events:none" aria-hidden="true">
+      <defs>
+        <filter id="ms-frozen-lake-refract-1" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB">
+          <feTurbulence type="fractalNoise" baseFrequency="0.014 0.022" numOctaves="2" seed="7" result="noise" />
+          <feGaussianBlur in="noise" stdDeviation="1.2" result="softNoise" />
+          <feDisplacementMap in="SourceGraphic" in2="softNoise" scale="7" xChannelSelector="R" yChannelSelector="G" />
+        </filter>
+      </defs>
+    </svg>
+    <div id="root"></div>
+  </body>
+</html>

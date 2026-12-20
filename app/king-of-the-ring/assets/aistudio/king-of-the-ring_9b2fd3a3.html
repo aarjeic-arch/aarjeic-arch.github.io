@@ -1,0 +1,1324 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ملك الحلبة | King of the Ring — Boxing with Webcam</title>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240/hands.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils@0.3.1675466862/camera_utils.min.js"></script>
+<style>
+  :root{
+    --gold:#f5c542; --red:#e8383f; --blue:#2f7bff; --dark:#0a0a12;
+    --glass:rgba(12,12,24,.72); --line:rgba(245,197,66,.35);
+  }
+  *{margin:0;padding:0;box-sizing:border-box;user-select:none;-webkit-user-select:none}
+  html,body{width:100%;height:100%;overflow:hidden;background:var(--dark);
+    font-family:"Segoe UI",Tahoma,Arial,sans-serif;color:#fff}
+  #scene{position:fixed;inset:0;display:block}
+  .hidden{display:none!important}
+
+  /* ---------- Generic overlay ---------- */
+  .overlay{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;
+    justify-content:center;z-index:40;background:radial-gradient(ellipse at 50% 35%,rgba(30,20,60,.88),rgba(5,5,12,.96));
+    backdrop-filter:blur(6px);transition:opacity .5s}
+  .overlay.fade{opacity:0;pointer-events:none}
+  .logo{font-size:clamp(40px,7vw,84px);font-weight:900;letter-spacing:2px;
+    background:linear-gradient(180deg,#fff,var(--gold) 55%,#b8860b);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    text-shadow:0 0 40px rgba(245,197,66,.25);margin-bottom:6px}
+  .subtitle{font-size:clamp(15px,2vw,22px);color:#cdd6ff;opacity:.9;margin-bottom:30px;letter-spacing:1px}
+  .panel{background:var(--glass);border:1px solid var(--line);border-radius:18px;
+    padding:26px 34px;max-width:760px;width:92%;box-shadow:0 20px 60px rgba(0,0,0,.6);
+    text-align:center;max-height:70vh;overflow:auto}
+  .panel h2{color:var(--gold);font-size:22px;margin-bottom:14px}
+  .panel p{line-height:1.9;color:#dfe4ff;font-size:15px}
+  .btn{cursor:pointer;border:none;border-radius:14px;padding:16px 44px;font-size:20px;font-weight:800;
+    color:#111;background:linear-gradient(180deg,#ffe27a,var(--gold) 60%,#d9a520);
+    box-shadow:0 6px 0 #8a6410,0 12px 30px rgba(245,197,66,.35);transition:transform .1s,box-shadow .1s;
+    margin-top:22px;font-family:inherit}
+  .btn:hover{transform:translateY(-2px)}
+  .btn:active{transform:translateY(3px);box-shadow:0 2px 0 #8a6410}
+  .btn.blue{background:linear-gradient(180deg,#8ab6ff,var(--blue) 60%,#1a56c4);box-shadow:0 6px 0 #123c8f,0 12px 30px rgba(47,123,255,.35);color:#fff}
+  .btn.ghost{background:rgba(255,255,255,.08);color:#fff;box-shadow:0 4px 0 rgba(0,0,0,.4);font-size:15px;padding:10px 26px}
+  .kbd{display:inline-block;background:#222;border:1px solid #555;border-radius:6px;padding:2px 10px;margin:0 3px;font-weight:700;color:var(--gold)}
+  .row{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;margin-top:8px}
+  .opt{background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:12px;padding:10px 18px}
+  .opt label{color:var(--gold);font-weight:700;font-size:14px}
+  .opt select{background:#1a1a2e;color:#fff;border:1px solid #444;border-radius:8px;padding:6px 10px;font-family:inherit;margin-inline-start:8px}
+
+  /* ---------- Camera preview ---------- */
+  #camWrap{position:fixed;left:18px;bottom:18px;width:220px;height:165px;border-radius:14px;overflow:hidden;
+    border:2px solid var(--line);z-index:30;box-shadow:0 10px 30px rgba(0,0,0,.6);background:#000}
+  #camVideo{width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+  #camCanvas{position:absolute;inset:0;width:100%;height:100%;transform:scaleX(-1)}
+  #camLabel{position:absolute;top:6px;right:10px;font-size:11px;color:var(--gold);font-weight:700;
+    background:rgba(0,0,0,.55);padding:2px 8px;border-radius:8px}
+  #gestureHint{position:fixed;left:18px;bottom:192px;width:220px;z-index:30;background:var(--glass);
+    border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:12.5px;line-height:1.8;color:#dfe4ff}
+  #gestureHint b{color:var(--gold)}
+
+  /* ---------- HUD ---------- */
+  #hud{position:fixed;top:0;left:0;right:0;z-index:20;padding:14px 20px;pointer-events:none;
+    display:flex;flex-direction:column;gap:8px}
+  .bars{display:flex;align-items:center;gap:16px}
+  .fighter{display:flex;flex-direction:column;gap:5px;flex:1;max-width:520px}
+  .fighter.right{align-items:flex-end}
+  .name{font-weight:900;font-size:17px;letter-spacing:1px;text-shadow:0 2px 6px #000}
+  .fighter.right .name{color:#ff9b9b}.fighter.left .name{color:#9cc2ff}
+  .bar{width:100%;height:18px;background:rgba(0,0,0,.6);border-radius:9px;overflow:hidden;
+    border:1px solid rgba(255,255,255,.25);position:relative}
+  .bar .fill{height:100%;width:100%;transition:width .18s;border-radius:9px}
+  .bar.hp .fill{background:linear-gradient(90deg,#37d95e,#9be15d)}
+  .fighter.right .bar.hp .fill{background:linear-gradient(270deg,#e8383f,#ff7a59)}
+  .bar.st{height:9px}.bar.st .fill{background:linear-gradient(90deg,#2f7bff,#7ee0ff)}
+  .fighter.right .bar.st .fill{background:linear-gradient(270deg,#a05cff,#e0aaff)}
+  .dmg{position:absolute;top:0;bottom:0;background:rgba(255,40,40,.55);transition:width .6s .25s}
+  #timerBox{min-width:110px;text-align:center;background:var(--glass);border:1px solid var(--line);
+    border-radius:14px;padding:6px 14px}
+  #roundLbl{font-size:12px;color:var(--gold);font-weight:800;letter-spacing:2px}
+  #timer{font-size:30px;font-weight:900;font-variant-numeric:tabular-nums;text-shadow:0 0 14px rgba(245,197,66,.5)}
+  #scoreLbl{font-size:11px;color:#aeb6d8;margin-top:2px}
+
+  /* Combo + feedback */
+  #combo{position:fixed;top:33%;right:8%;z-index:25;font-size:44px;font-weight:900;color:var(--gold);
+    text-shadow:0 0 20px rgba(245,197,66,.7),0 4px 0 #7a5200;opacity:0;transform:scale(.6);pointer-events:none;
+    transition:opacity .2s,transform .2s}
+  #combo.pop{opacity:1;transform:scale(1.15)}
+  #announce{position:fixed;top:38%;left:0;right:0;text-align:center;z-index:26;font-size:clamp(34px,6vw,72px);
+    font-weight:900;color:#fff;opacity:0;pointer-events:none;letter-spacing:3px;
+    text-shadow:0 0 30px rgba(232,56,63,.8),0 6px 0 rgba(0,0,0,.6);transition:opacity .3s}
+  #announce.show{opacity:1}
+  #punchName{position:fixed;bottom:24%;right:12%;z-index:25;font-size:22px;font-weight:800;color:#fff;
+    opacity:0;transition:opacity .15s;text-shadow:0 2px 8px #000;pointer-events:none}
+  #guardIcon{position:fixed;top:33%;left:8%;z-index:25;font-size:38px;font-weight:900;color:#7ee0ff;
+    opacity:0;text-shadow:0 0 18px rgba(126,224,255,.8);transition:opacity .15s;pointer-events:none}
+
+  /* Calibration */
+  #calibBar{position:fixed;bottom:0;left:0;height:5px;background:var(--gold);z-index:45;width:0%}
+  #camMsg{position:fixed;left:50%;bottom:210px;transform:translateX(-50%);z-index:25;background:var(--glass);
+    border:1px solid var(--line);border-radius:12px;padding:10px 20px;font-size:14px;color:#ffe27a}
+
+  #loading{position:fixed;inset:0;z-index:60;background:#0a0a12;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;gap:18px}
+  .spinner{width:60px;height:60px;border:5px solid #222;border-top-color:var(--gold);border-radius:50%;
+    animation:spin 1s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  @media (max-width:760px){
+    #camWrap{width:150px;height:112px}
+    #gestureHint{display:none}
+    .name{font-size:13px}#timer{font-size:22px}
+  }
+</style>
+</head>
+<body>
+<canvas id="scene"></canvas>
+
+<div id="loading"><div class="spinner"></div><div style="color:var(--gold);font-weight:700">جارٍ تحميل ملك الحلبة...</div></div>
+
+<!-- ============ HUD ============ -->
+<div id="hud" class="hidden">
+  <div class="bars">
+    <div class="fighter left">
+      <div class="name">🥊 أنت — BOMBER</div>
+      <div class="bar hp"><div class="dmg" id="dmgP"></div><div class="fill" id="hpP"></div></div>
+      <div class="bar st"><div class="fill" id="stP"></div></div>
+    </div>
+    <div id="timerBox">
+      <div id="roundLbl">الجولة 1 / 3</div>
+      <div id="timer">1:30</div>
+      <div id="scoreLbl">النقاط: 0 — 0</div>
+    </div>
+    <div class="fighter right">
+      <div class="name">IRON FIST — الخصم</div>
+      <div class="bar hp"><div class="dmg" id="dmgE"></div><div class="fill" id="hpE"></div></div>
+      <div class="bar st"><div class="fill" id="stE"></div></div>
+    </div>
+  </div>
+</div>
+<div id="combo"></div>
+<div id="announce"></div>
+<div id="punchName"></div>
+<div id="guardIcon">🛡 صدّ!</div>
+<div id="camMsg" class="hidden"></div>
+
+<!-- ============ Camera ============ -->
+<div id="camWrap" class="hidden">
+  <video id="camVideo" playsinline muted></video>
+  <canvas id="camCanvas"></canvas>
+  <div id="camLabel">📷 تتبع اليدين</div>
+</div>
+<div id="gestureHint" class="hidden">
+  👊 <b>لكم مباشر:</b> ادفع يدك للأمام نحو الكاميرا<br>
+  🔄 <b>هوك:</b> ارسم قوساً أفقياً بسرعة<br>
+  ⬆️ <b>أبركت:</b> اضرب من الأسفل للأعلى<br>
+  🛡 <b>صد:</b> قرّب كلا اليدين من وجهك<br>
+  🥊 <b>لكم مزدوج:</b> اضرب باليدين معاً<br>
+  💨 <b>مراوغة:</b> انزع يديك معاً لليسار/اليمين
+</div>
+
+<!-- ============ Menus ============ -->
+<div id="menu" class="overlay hidden">
+  <div class="logo">ملك الحلبة</div>
+  <div class="subtitle">KING OF THE RING — الملاكمة بيديك عبر الكاميرا</div>
+  <div class="panel">
+    <h2>كيف تلعب؟</h2>
+    <p>
+      🎥 اسمح بالوصول للكاميرا، ثم <b style="color:var(--gold)">قف على بُعد متر تقريباً</b> بإضاءة جيدة ووجه الكاميرا.<br>
+      <b>لكم (Jab):</b> حرّك قبضة واحدة بسرعة نحو الكاميرا &nbsp;•&nbsp;
+      <b>هوك (Hook):</b> قوس أفقي سريع &nbsp;•&nbsp;
+      <b>أبركت (Uppercut):</b> ضربة صاعدة من الأسفل<br>
+      <b>صدّ:</b> ارفع اليدين قرب وجهك &nbsp;•&nbsp;
+      <b>مراوغة:</b> انزع يديك معاً جانباً لتفادي ضربات الخصم<br>
+      اهزم الخصم بالضربة القاضية أو بجمع النقاط خلال 3 جولات.
+    </p>
+    <div class="row">
+      <div class="opt"><label>صعوبة الخصم</label>
+        <select id="diffSel"><option value="easy">سهل</option><option value="normal" selected>متوسط</option><option value="hard">صعب</option></select></div>
+      <div class="opt"><label>الجولات</label>
+        <select id="roundSel"><option value="1">جولة واحدة</option><option value="3" selected>3 جولات</option></select></div>
+    </div>
+    <div class="row">
+      <button class="btn" id="btnCam">🎥 ابدأ بالكاميرا</button>
+      <button class="btn blue" id="btnKey">⌨️ الوضع التجريبي (لوحة المفاتيح)</button>
+    </div>
+  </div>
+</div>
+
+<div id="calib" class="overlay hidden">
+  <div class="panel">
+    <h2>⏳ معايرة الاستشعار...</h2>
+    <p>اثبت يديك أمامك في وضعية الحارس أمام وجهك، وابقَ ثابتاً لمدة 3 ثوانٍ.</p>
+    <div id="calibStatus" style="margin-top:14px;font-size:18px;color:#7ee0ff;font-weight:700">🔍 البحث عن اليدين...</div>
+  </div>
+  <div id="calibBar"></div>
+</div>
+
+<div id="gameover" class="overlay hidden">
+  <div class="logo" id="goTitle">انتصار!</div>
+  <div class="panel">
+    <p id="goStats" style="font-size:18px"></p>
+    <div class="row">
+      <button class="btn" id="btnAgain">🔄 قتال جديد</button>
+      <button class="btn ghost" id="btnMenu">القائمة الرئيسية</button>
+    </div>
+  </div>
+</div>
+
+<div id="pauseMenu" class="overlay hidden">
+  <div class="panel">
+    <h2>⏸ إيقاف مؤقت</h2>
+    <div class="row">
+      <button class="btn" id="btnResume">▶ استئناف</button>
+      <button class="btn ghost" id="btnQuit">🏳 استسلام</button>
+    </div>
+  </div>
+</div>
+
+<script>
+'use strict';
+/* ============================================================
+   KING OF THE RING — Webcam Boxing (MediaPipe Hands + Three.js)
+   ============================================================ */
+
+/* ================= AUDIO ENGINE (WebAudio, fully synthesized) ================= */
+const AudioEngine = (() => {
+  let ctx = null, master = null, crowd = null, crowdGain = null;
+  function ensure() {
+    if (ctx) { if (ctx.state === 'suspended') ctx.resume(); return true; }
+    try {
+      ctx = new (window.AudioContext || window.webkitAudioContext)();
+      master = ctx.createGain(); master.gain.value = 0.8; master.connect(ctx.destination);
+    } catch (e) { return false; }
+    return true;
+  }
+  function noiseBuf(sec) {
+    const b = ctx.createBuffer(1, ctx.sampleRate * sec, ctx.sampleRate);
+    const d = b.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    return b;
+  }
+  function crowdStart() {
+    if (!ctx || crowd) return;
+    const src = ctx.createBufferSource(); src.buffer = noiseBuf(2.5); src.loop = true;
+    const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 500; bp.Q.value = 0.6;
+    crowdGain = ctx.createGain(); crowdGain.gain.value = 0.05;
+    src.connect(bp); bp.connect(crowdGain); crowdGain.connect(master); src.start();
+    crowd = src;
+  }
+  function crowdExcite(v) { if (crowdGain) crowdGain.gain.setTargetAtTime(0.05 + v * 0.25, ctx.currentTime, 0.3); }
+  function blip(f, dur, type, vol, slide) {
+    if (!ctx) return;
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = type || 'sine'; o.frequency.setValueAtTime(f, ctx.currentTime);
+    if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(20, f + slide), ctx.currentTime + dur);
+    g.gain.setValueAtTime(vol || 0.2, ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
+    o.connect(g); g.connect(master); o.start(); o.stop(ctx.currentTime + dur);
+  }
+  function thud(power) { // punch impact: low thump + click
+    if (!ctx) return;
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = 'sine'; o.frequency.setValueAtTime(140, ctx.currentTime);
+    o.frequency.exponentialRampToValueAtTime(45, ctx.currentTime + 0.16);
+    g.gain.setValueAtTime(0.55 * power, ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.2);
+    o.connect(g); g.connect(master); o.start(); o.stop(ctx.currentTime + 0.22);
+    const s = ctx.createBufferSource(); s.buffer = noiseBuf(0.06);
+    const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 2000;
+    const sg = ctx.createGain(); sg.gain.setValueAtTime(0.3 * power, ctx.currentTime);
+    sg.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.07);
+    s.connect(hp); hp.connect(sg); sg.connect(master); s.start();
+  }
+  function whoosh() {
+    if (!ctx) return;
+    const s = ctx.createBufferSource(); s.buffer = noiseBuf(0.25);
+    const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 1.5;
+    bp.frequency.setValueAtTime(300, ctx.currentTime);
+    bp.frequency.exponentialRampToValueAtTime(2500, ctx.currentTime + 0.2);
+    const g = ctx.createGain(); g.gain.setValueAtTime(0.18, ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.25);
+    s.connect(bp); bp.connect(g); g.connect(master); s.start();
+  }
+  function bell(n) { for (let i = 0; i < (n || 1); i++) setTimeout(() => { blip(880, 1.6, 'triangle', 0.35); blip(1320, 1.2, 'sine', 0.2); }, i * 900); }
+  function koSlow() { blip(300, 1.8, 'sawtooth', 0.25, -260); }
+  return {
+    init: ensure, crowdStart, crowdExcite, thud, whoosh, bell, koSlow,
+    block: () => { blip(1200, 0.08, 'square', 0.12); },
+    count: (i) => blip(i === 0 ? 1200 : 800, 0.25, 'sine', 0.3),
+    score: () => { blip(660, .12, 'sine', .18); setTimeout(() => blip(990, .15, 'sine', .18), 110); }
+  };
+})();
+
+/* ================= GAME STATE ================= */
+const G = {
+  state: 'menu',           // menu | calib | fight | ko | roundend | over
+  paused: false,
+  rounds: 3, roundTime: 90, timeLeft: 90, round: 1,
+  hpP: 100, hpE: 100, stP: 100, stE: 100,
+  scoreP: 0, scoreE: 0, landP: 0, landE: 0, thrownP: 0,
+  combo: 0, maxCombo: 0, comboT: 0,
+  mode: 'cam',             // cam | keyboard
+  difficulty: 'normal',
+  shake: 0, slowmo: 1, hitstop: 0,
+  keys: {},
+  calib: { done: false, handY: 0.45, samples: [] },
+  stats: { koTime: 0 }
+};
+const DIFF = {
+  easy:   { aggr: 0.30, block: 0.25, dodge: 0.10, dmg: 0.7, speed: 0.8 },
+  normal: { aggr: 0.55, block: 0.45, dodge: 0.22, dmg: 1.0, speed: 1.0 },
+  hard:   { aggr: 0.85, block: 0.65, dodge: 0.38, dmg: 1.3, speed: 1.25 }
+};
+
+/* ================= THREE.JS SCENE ================= */
+const canvas = document.getElementById('scene');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x07070f);
+scene.fog = new THREE.Fog(0x07070f, 22, 70);
+const camera = new THREE.PerspectiveCamera(55, 1, 0.1, 200);
+camera.position.set(0, 3.1, 9.2);
+
+function resize() {
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+}
+addEventListener('resize', resize); resize();
+
+/* ---- Lights ---- */
+scene.add(new THREE.AmbientLight(0x404060, 0.9));
+const keyLight = new THREE.SpotLight(0xfff2d8, 1400, 60, Math.PI / 5, 0.4);
+keyLight.position.set(0, 16, 4); keyLight.castShadow = true;
+keyLight.shadow.mapSize.set(2048, 2048);
+scene.add(keyLight, keyLight.target);
+const rimRed = new THREE.PointLight(0xe8383f, 120, 40); rimRed.position.set(-8, 5, -4);
+const rimBlue = new THREE.PointLight(0x2f7bff, 120, 40); rimBlue.position.set(8, 5, -4);
+scene.add(rimRed, rimBlue);
+for (let i = 0; i < 4; i++) { // sweeping truss spots
+  const a = i / 4 * Math.PI * 2 + Math.PI / 4;
+  const spot = new THREE.SpotLight(0xffffff, 500, 50, Math.PI / 8, 0.5);
+  spot.position.set(Math.cos(a) * 14, 13, Math.sin(a) * 10);
+  spot.target.position.set(0, 1.5, 0);
+  scene.add(spot, spot.target);
+}
+
+/* ---- Ring ---- */
+const ring = new THREE.Group(); scene.add(ring);
+const floorMat = new THREE.MeshStandardMaterial({ color: 0x1c3f8f, roughness: 0.85 });
+const floor = new THREE.Mesh(new THREE.BoxGeometry(8, 0.5, 8), floorMat);
+floor.position.y = -0.25; floor.receiveShadow = true; ring.add(floor);
+// canvas logo on mat
+const cv = document.createElement('canvas'); cv.width = cv.height = 512;
+const cx = cv.getContext('2d');
+cx.fillStyle = '#1c3f8f'; cx.fillRect(0, 0, 512, 512);
+cx.strokeStyle = '#f5c542'; cx.lineWidth = 10; cx.strokeRect(26, 26, 460, 460);
+cx.fillStyle = '#f5c542'; cx.font = '900 110px Arial'; cx.textAlign = 'center';
+cx.fillText('KOTR', 256, 240);
+cx.font = '700 44px Arial'; cx.fillText('KING OF THE RING', 256, 310);
+const logoTex = new THREE.CanvasTexture(cv);
+const logoPlane = new THREE.Mesh(new THREE.PlaneGeometry(4.4, 4.4),
+  new THREE.MeshBasicMaterial({ map: logoTex, transparent: true, opacity: 0.9 }));
+logoPlane.rotation.x = -Math.PI / 2; logoPlane.position.y = 0.005; ring.add(logoPlane);
+// posts & ropes
+const postMat = new THREE.MeshStandardMaterial({ color: 0xcc2222, roughness: 0.4, metalness: 0.4 });
+[[-4, -4], [4, -4], [4, 4], [-4, 4]].forEach(([x, z]) => {
+  const p = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 2.6, 12), postMat);
+  p.position.set(x, 1.3, z); p.castShadow = true; ring.add(p);
+});
+const ropeColors = [0xe8383f, 0xf5f5f5, 0x2f7bff];
+for (let lvl = 0; lvl < 3; lvl++) {
+  const h = 0.9 + lvl * 0.55;
+  const mat = new THREE.MeshStandardMaterial({ color: ropeColors[lvl], roughness: 0.5 });
+  [[-4, -4, 4, -4], [4, -4, 4, 4], [4, 4, -4, 4], [-4, 4, -4, -4]].forEach(([x1, z1, x2, z2]) => {
+    const len = Math.hypot(x2 - x1, z2 - z1);
+    const rope = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, len, 8), mat);
+    rope.position.set((x1 + x2) / 2, h, (z1 + z2) / 2);
+    rope.rotation.z = Math.PI / 2;
+    rope.rotation.y = Math.atan2(z2 - z1, x2 - x1) * -1;
+    ring.add(rope);
+  });
+}
+// ring base skirt + light strips
+const skirt = new THREE.Mesh(new THREE.BoxGeometry(8.9, 1.3, 8.9),
+  new THREE.MeshStandardMaterial({ color: 0x0d1230, roughness: 0.7 }));
+skirt.position.y = -1.2; ring.add(skirt);
+[[0, 0.1, 4.46, 9, 0.12], [0, 0.1, -4.46, 9, 0.12], [4.46, 0.1, 0, 0.12, 9], [-4.46, 0.1, 0, 0.12, 9]].forEach(([x, y, z, w, d]) => {
+  const strip = new THREE.Mesh(new THREE.BoxGeometry(w, 0.08, d),
+    new THREE.MeshBasicMaterial({ color: 0xf5c542 }));
+  strip.position.set(x, -0.45, z); ring.add(strip);
+});
+
+/* ---- Stadium crowd (instanced billboards) ---- */
+const CROWD_N = 1400;
+const crowdGeo = new THREE.PlaneGeometry(0.5, 0.9);
+const crowdMat = new THREE.MeshBasicMaterial({ vertexColors: false });
+const crowdInst = new THREE.InstancedMesh(crowdGeo,
+  new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide }), CROWD_N);
+const dummy = new THREE.Object3D(); const crowdBase = [];
+const palette = [0x554466, 0x665544, 0x445566, 0x775544, 0x555577, 0x664466, 0x446655];
+for (let i = 0; i < CROWD_N; i++) {
+  const a = Math.random() * Math.PI * 2;
+  const r = 17 + Math.random() * 14;
+  const y = 1 + Math.random() * 9 * (r / 31);
+  dummy.position.set(Math.cos(a) * r, y, Math.sin(a) * r);
+  dummy.lookAt(0, y, 0);
+  dummy.updateMatrix();
+  crowdInst.setMatrixAt(i, dummy.matrix);
+  const c = new THREE.Color(palette[(Math.random() * palette.length) | 0]);
+  c.offsetHSL(0, 0, Math.random() * 0.12);
+  crowdInst.setColorAt(i, c);
+  crowdBase.push({ x: Math.cos(a) * r, y, z: Math.sin(a) * r, phase: Math.random() * Math.PI * 2, r });
+}
+scene.add(crowdInst);
+// stadium floor + big screens
+const ground = new THREE.Mesh(new THREE.CircleGeometry(60, 48),
+  new THREE.MeshStandardMaterial({ color: 0x0b0d1a, roughness: 1 }));
+ground.rotation.x = -Math.PI / 2; ground.position.y = -1.9; ground.receiveShadow = true; scene.add(ground);
+const screenCv = document.createElement('canvas'); screenCv.width = 512; screenCv.height = 256;
+const scr = screenCv.getContext('2d');
+function drawScreen(main, sub, color) {
+  scr.fillStyle = '#05060e'; scr.fillRect(0, 0, 512, 256);
+  scr.strokeStyle = '#f5c542'; scr.lineWidth = 8; scr.strokeRect(8, 8, 496, 240);
+  scr.textAlign = 'center'; scr.fillStyle = color || '#f5c542';
+  scr.font = '900 84px Arial'; scr.fillText(main, 256, 130);
+  scr.font = '700 40px Arial'; scr.fillStyle = '#fff'; scr.fillText(sub || '', 256, 200);
+}
+drawScreen('KOTR', 'LIVE');
+const screenTex = new THREE.CanvasTexture(screenCv);
+const bigScreen = new THREE.Mesh(new THREE.PlaneGeometry(10, 5),
+  new THREE.MeshBasicMaterial({ map: screenTex }));
+bigScreen.position.set(0, 9, -20); scene.add(bigScreen);
+const truss = new THREE.Mesh(new THREE.BoxGeometry(34, 0.4, 0.4),
+  new THREE.MeshStandardMaterial({ color: 0x333344, metalness: 0.6, roughness: 0.4 }));
+truss.position.set(0, 13, -20); scene.add(truss);
+
+/* ================= BOXER FACTORY ================= */
+function makeBoxer(colors) {
+  const g = new THREE.Group();
+  const skin = new THREE.MeshStandardMaterial({ color: colors.skin, roughness: 0.65 });
+  const shorts = new THREE.MeshStandardMaterial({ color: colors.shorts, roughness: 0.8 });
+  const gloveMat = new THREE.MeshStandardMaterial({ color: colors.gloves, roughness: 0.35, metalness: 0.1 });
+  const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.42, 0.55, 6, 14), skin);
+  torso.position.y = 1.35; torso.castShadow = true; g.add(torso);
+  const trunks = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.44, 0.5, 14), shorts);
+  trunks.position.y = 0.85; trunks.castShadow = true; g.add(trunks);
+  // legs
+  [-1, 1].forEach(s => {
+    const leg = new THREE.Mesh(new THREE.CapsuleGeometry(0.14, 0.55, 4, 10), skin);
+    leg.position.set(s * 0.2, 0.42, 0); leg.castShadow = true; g.add(leg);
+    const boot = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.14, 0.4),
+      new THREE.MeshStandardMaterial({ color: 0xeeeeee, roughness: 0.5 }));
+    boot.position.set(s * 0.2, 0.07, 0.08); boot.castShadow = true; g.add(boot);
+  });
+  // head
+  const headG = new THREE.Group(); headG.position.y = 2.05; g.add(headG);
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.3, 20, 16), skin);
+  head.castShadow = true; headG.add(head);
+  const nose = new THREE.Mesh(new THREE.SphereGeometry(0.05, 8, 8), skin);
+  nose.position.set(0, -0.02, 0.29); headG.add(nose);
+  const hair = new THREE.Mesh(new THREE.SphereGeometry(0.31, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.5),
+    new THREE.MeshStandardMaterial({ color: colors.hair, roughness: 0.9 }));
+  hair.position.y = 0.04; headG.add(hair);
+  [-1, 1].forEach(s => {
+    const ear = new THREE.Mesh(new THREE.SphereGeometry(0.07, 8, 8), skin);
+    ear.position.set(s * 0.29, 0, 0); headG.add(ear);
+  });
+  // eyes (telegraph flash targets)
+  const eyeMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+  [-1, 1].forEach(s => {
+    const eye = new THREE.Mesh(new THREE.SphereGeometry(0.035, 8, 8), eyeMat);
+    eye.position.set(s * 0.11, 0.06, 0.27); headG.add(eye);
+  });
+  // arms: shoulder pivots -> upper arm + glove
+  const arms = {};
+  [-1, 1].forEach(s => {
+    const pivot = new THREE.Group();
+    pivot.position.set(s * 0.52, 1.72, 0); g.add(pivot);
+    const upper = new THREE.Mesh(new THREE.CapsuleGeometry(0.11, 0.42, 4, 10), skin);
+    upper.position.y = -0.28; upper.castShadow = true; pivot.add(upper);
+    const glove = new THREE.Group(); glove.position.y = -0.62; pivot.add(glove);
+    const gm = new THREE.Mesh(new THREE.SphereGeometry(0.17, 14, 12), gloveMat);
+    gm.scale.set(1, 1.15, 1.1); gm.castShadow = true; glove.add(gm);
+    const cuff = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.1, 10),
+      new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.6 }));
+    cuff.position.y = 0.15; glove.add(cuff);
+    arms[s === -1 ? 'L' : 'R'] = { pivot, glove };
+  });
+  return { group: g, headG, arms, eyeMat, torso };
+}
+
+const player = makeBoxer({ skin: 0xd9a066, shorts: 0x2f7bff, gloves: 0xe8383f, hair: 0x1a1a1a });
+player.group.position.set(0, 0, 2.6);
+player.group.rotation.y = Math.PI; // faces -z (opponent)
+scene.add(player.group);
+
+const enemy = makeBoxer({ skin: 0x8a5a3a, shorts: 0x8f1620, gloves: 0x222222, hair: 0x000000 });
+enemy.group.position.set(0, 0, -2.6);
+scene.add(enemy.group);
+enemy.ai = { state: 'idle', t: 0, attack: null, swayX: 0, headZ: -2.6, plan: 0 };
+
+/* Player fist world targets (driven by hands or keys) */
+const fists = {
+  L: { pos: new THREE.Vector3(-0.55, 1.75, 2.0), vel: new THREE.Vector3(), hist: [] },
+  R: { pos: new THREE.Vector3(0.55, 1.75, 2.0), vel: new THREE.Vector3(), hist: [] }
+};
+const head = { sway: 0, swayX: 0, y: 2.05, guard: 0 };
+
+/* ================= EFFECTS ================= */
+const sparks = [];
+const sparkMat = new THREE.MeshBasicMaterial({ color: 0xffdd66 });
+for (let i = 0; i < 60; i++) {
+  const s = new THREE.Mesh(new THREE.SphereGeometry(0.03, 6, 6), sparkMat.clone());
+  s.visible = false; scene.add(s);
+  sparks.push({ m: s, v: new THREE.Vector3(), life: 0 });
+}
+let sparkIdx = 0;
+function burst(pos, color, n, speed) {
+  for (let i = 0; i < n; i++) {
+    const s = sparks[sparkIdx++ % sparks.length];
+    s.m.visible = true; s.m.material.color.set(color);
+    s.m.position.copy(pos);
+    s.v.set((Math.random() - .5), (Math.random() - .2), (Math.random() - .5)).normalize()
+      .multiplyScalar(speed * (0.5 + Math.random()));
+    s.life = 0.35 + Math.random() * 0.25;
+    const sc = 0.7 + Math.random() * 1.6; s.m.scale.setScalar(sc);
+  }
+}
+/* Flash overlay for damage feedback */
+const flashCv = document.createElement('canvas'); flashCv.width = flashCv.height = 256;
+const flx = flashCv.getContext('2d');
+const grad = flx.createRadialGradient(128, 128, 40, 128, 128, 128);
+grad.addColorStop(0, 'rgba(255,60,60,0.85)'); grad.addColorStop(1, 'rgba(255,60,60,0)');
+flx.fillStyle = grad; flx.fillRect(0, 0, 256, 256);
+const flashTex = new THREE.CanvasTexture(flashCv);
+const flashMesh = new THREE.Mesh(new THREE.PlaneGeometry(3, 3),
+  new THREE.MeshBasicMaterial({ map: flashTex, transparent: true, opacity: 0, depthWrite: false }));
+flashMesh.position.z = 0.01; scene.add(flashMesh); // repositioned per hit
+let flashA = 0;
+function damageFlash(worldPos) {
+  flashMesh.position.copy(worldPos); flashMesh.position.z += 0.4;
+  flashMesh.lookAt(camera.position);
+  flashA = 1;
+}
+/* hit rings (expanding shockwave) */
+const rings = [];
+for (let i = 0; i < 8; i++) {
+  const r = new THREE.Mesh(new THREE.RingGeometry(0.12, 0.2, 24),
+    new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false }));
+  r.visible = false; scene.add(r);
+  rings.push({ m: r, life: 0 });
+}
+let ringIdx = 0;
+function shockwave(pos, color) {
+  const r = rings[ringIdx++ % rings.length];
+  r.m.visible = true; r.m.position.copy(pos);
+  r.m.material.color.set(color || 0xffffff); r.m.material.opacity = 0.9;
+  r.life = 0.3;
+  r.m.lookAt(camera.position);
+}
+/* speed lines on heavy hits */
+const linesG = new THREE.Group(); scene.add(linesG);
+const speedLines = [];
+for (let i = 0; i < 10; i++) {
+  const l = new THREE.Mesh(new THREE.PlaneGeometry(0.03, 1.4),
+    new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, depthWrite: false }));
+  linesG.add(l); speedLines.push({ m: l, life: 0 });
+}
+function speedBurst(pos) {
+  speedLines.forEach((s, i) => {
+    s.m.position.set(pos.x + (Math.random() - .5) * 1.6, pos.y + (Math.random() - .5) * 1.6, pos.z + 0.3);
+    s.m.rotation.z = Math.random() * Math.PI;
+    s.life = 0.18 + Math.random() * 0.1;
+    s.m.material.opacity = 0.8;
+  });
+}
+
+/* ================= INPUT: HAND TRACKING ================= */
+const Input = {
+  hands: {
+    L: { x: -0.25, y: 0.55, z: 0, size: 0.1, open: 0, active: false, hist: [], punches: [] },
+    R: { x: 0.25, y: 0.55, z: 0, size: 0.1, open: 0, active: false, hist: [], punches: [] }
+  },
+  punchQueue: [],     // {type:'jab'|'hook'|'upper', power, hand}
+  guard: 0, dodge: 0, // -1 left, 1 right
+  calibrated: false,
+  ready: false
+};
+const video = document.getElementById('camVideo');
+const camCanvas = document.getElementById('camCanvas');
+const camCtx = camCanvas.getContext('2d');
+let camError = null;
+
+function landmarksToHand(lm) { // returns normalized features for one hand
+  const wrist = lm[0], mid = lm[9];
+  // fist point: average of knuckles 5..8 x,y + z
+  let fx = 0, fy = 0, fz = 0;
+  for (let i = 5; i <= 8; i++) { fx += lm[i].x; fy += lm[i].y; fz += lm[i].z; }
+  fx /= 4; fy /= 4; fz /= 4;
+  const size = Math.hypot(mid.x - wrist.x, mid.y - wrist.y) + 1e-6;
+  // openness: avg distance of fingertips (8,12,16,20) to wrist vs size
+  let openSum = 0;
+  [8, 12, 16, 20].forEach(i => openSum += Math.hypot(lm[i].x - wrist.x, lm[i].y - wrist.y));
+  const openness = (openSum / 4) / (size * 4);
+  return { x: fx, y: fy, z: fz, size, open: openness };
+}
+
+function setupHandTracking(onReady, onCalibProgress) {
+  const hands = new Hands({ locateFile: f => `https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240/${f}` });
+  hands.setOptions({ maxNumHands: 2, modelComplexity: 1, minDetectionConfidence: 0.6, minTrackingConfidence: 0.5 });
+  hands.onResults(results => {
+    camCtx.clearRect(0, 0, camCanvas.width, camCanvas.height);
+    const now = performance.now() / 1000;
+    const found = [];
+    if (results.multiHandLandmarks) {
+      results.multiHandLandmarks.forEach((lm, i) => {
+        const label = (results.multiHandedness && results.multiHandedness[i])
+          ? results.multiHandedness[i].label : 'Right';
+        const h = landmarksToHand(lm);
+        // mirror x (video is flipped)
+        h.x = 1 - h.x;
+        found.push({ label, h, lm });
+        // draw skeleton
+        camCtx.strokeStyle = '#7ee0ff'; camCtx.lineWidth = 2;
+        const W = camCanvas.width, H = camCanvas.height;
+        const conns = [[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],[9,13],[13,14],[14,15],[15,16],[13,17],[17,18],[18,19],[19,20],[0,17]];
+        conns.forEach(([a, b]) => {
+          camCtx.beginPath();
+          camCtx.moveTo((1 - lm[a].x) * W, lm[a].y * H);
+          camCtx.lineTo((1 - lm[b].x) * W, lm[b].y * H);
+          camCtx.stroke();
+        });
+        camCtx.fillStyle = '#f5c542';
+        [0, 4, 8, 12, 16, 20].forEach(k => {
+          camCtx.beginPath(); camCtx.arc((1 - lm[k].x) * W, lm[k].y * H, 3.5, 0, 7); camCtx.fill();
+        });
+      });
+    }
+    // assign to L/R (mirror means user's right appears on left of mirrored image)
+    Input.hands.L.active = Input.hands.R.active = false;
+    found.forEach(f => {
+      const side = f.label === 'Left' ? 'R' : 'L'; // mirrored video
+      const H = Input.hands[side];
+      const prev = H.hist.length ? H.hist[H.hist.length - 1] : null;
+      H.x = f.h.x; H.y = f.h.y; H.z = f.h.z; H.size = f.h.size; H.open = f.h.open;
+      H.active = true;
+      H.hist.push({ t: now, x: f.h.x, y: f.h.y, z: f.h.z, s: f.h.size });
+      if (H.hist.length > 12) H.hist.shift();
+      detectPunch(H, side, now);
+    });
+    updateGuardDodge(now);
+    if (!Input.calibrated && Input.hands.L.active && Input.hands.R.active) {
+      G.calib.samples.push((Input.hands.L.y + Input.hands.R.y) / 2);
+      if (G.calib.samples.length > 60) G.calib.samples.shift();
+      onCalibProgress && onCalibProgress(Math.min(1, G.calib.samples.length / 45));
+      if (G.calib.samples.length >= 45) {
+        const avg = G.calib.samples.reduce((a, b) => a + b) / G.calib.samples.length;
+        const variance = G.calib.samples.reduce((a, b) => a + Math.abs(b - avg), 0) / G.calib.samples.length;
+        if (variance < 0.045) {
+          G.calib.handY = avg; Input.calibrated = true;
+          Input.ready = true;
+          onReady && onReady();
+        }
+      }
+    } else if (!Input.calibrated) {
+      G.calib.samples.length = 0;
+      onCalibProgress && onCalibProgress(0);
+    }
+  });
+  const cam = new Camera(video, {
+    onFrame: async () => { await hands.send({ image: video }); },
+    width: 480, height: 360
+  });
+  cam.start().catch(e => { camError = e; });
+  return hands;
+}
+
+/* Punch detection from hand history */
+function detectPunch(H, side, now) {
+  const h = H.hist;
+  if (h.length < 6) return;
+  // cooldown per hand
+  const lastP = H.punches.length ? H.punches[H.punches.length - 1].t : -9;
+  if (now - lastP < 0.30) return;
+  const w = h[h.length - 1], old = h[h.length - 6];
+  const dt = w.t - old.t; if (dt <= 0.01) return;
+  const vx = (w.x - old.x) / dt, vy = (w.y - old.y) / dt;
+  const depth = (w.s - old.s) / dt / w.s;           // size growth = coming closer
+  const fwd = depth > 0.55;                           // fast size growth
+  const speedXY = Math.hypot(vx, vy);
+  let type = null, power = 0;
+  if (speedXY > 1.6 && Math.abs(vx) > 1.1 && Math.abs(vx) > Math.abs(vy) * 1.1) { type = 'hook'; power = Math.min(1, speedXY / 4); }
+  else if (fwd && vy < -0.8) { type = 'upper'; power = Math.min(1, Math.abs(vy) / 3.2); }
+  else if (fwd && speedXY < 1.8) { type = 'jab'; power = Math.min(1, depth / 1.6); }
+  else if (fwd) { type = 'jab'; power = Math.min(1, depth / 1.6); }
+  if (!type) return;
+  if (power < 0.3) return;
+  // must come from guard-ish height (not waving around wildly)
+  if (H.y < 0.15 || H.y > 0.85) return;
+  H.punches.push({ t: now, type });
+  Input.punchQueue.push({ type, power: Math.max(0.35, power), hand: side });
+  AudioEngine.whoosh();
+}
+
+function updateGuardDodge(now) {
+  const L = Input.hands.L, R = Input.hands.R;
+  if (L.active && R.active) {
+    const bothHigh = L.y < 0.62 && R.y < 0.62;
+    const closeX = Math.abs(L.x - R.x) < 0.24;
+    const centerY = (L.y + R.y) / 2;
+    Input.guard = (bothHigh && centerY > 0.22 && closeX) ? Math.min(1, Input.guard + 0.12) : Math.max(0, Input.guard - 0.08);
+    // dodge: hands moved together laterally away from center
+    const midX = (L.x + R.x) / 2 - 0.5;
+    if (Math.abs(midX) > 0.22 && bothHigh) Input.dodge = midX > 0 ? 1 : -1;
+    else Input.dodge = 0;
+  } else {
+    Input.guard = Math.max(0, Input.guard - 0.08);
+    Input.dodge = 0;
+  }
+}
+
+/* Map camera coords -> 3D world targets for player fists/head */
+function updatePlayerTargets(dt) {
+  const t = 1 - Math.pow(0.0001, dt); // smoothing
+  const F = 3.2; // forward extent scale
+  ['L', 'R'].forEach(side => {
+    const H = Input.hands[side], FIST = fists[side];
+    if (G.mode === 'cam' && H.active) {
+      // normalized: x 0..1 -> -0.8..0.8 ; y 0..1 -> 2.3..0.9 ; depth via hand size growth vs calibration
+      const depthBase = Input.calibrated ? (H.size - 0.09) * 14 : 0;
+      const tx = (H.x - 0.5) * 1.7;
+      const ty = 2.35 - H.y * 1.7;
+      const tz = 2.6 - Math.max(0, Math.min(1.6, depthBase)) * F * 0.55 - (side === 'L' ? 0.02 : 0.0);
+      FIST.pos.x += (tx - FIST.pos.x) * t;
+      FIST.pos.y += (ty - FIST.pos.y) * t;
+      FIST.pos.z += (tz - FIST.pos.z) * t;
+    }
+  });
+  if (G.mode === 'cam' && Input.hands.L.active && Input.hands.R.active) {
+    const midX = (Input.hands.L.x + Input.hands.R.x) / 2 - 0.5;
+    head.swayX += ((Input.dodge ? Input.dodge * 0.35 : midX * 0.4) - head.swayX) * t;
+    head.guard = Input.guard;
+  }
+}
+
+/* ================= INPUT: KEYBOARD FALLBACK ================= */
+function updateKeyboardInput(dt) {
+  if (G.mode !== 'keyboard' || G.state !== 'fight') { return; }
+  const spd = 3.4 * dt;
+  const L = fists.L.pos, R = fists.R.pos;
+  if (G.keys['j']) { L.z -= spd * 3; } else if (L.z < 1.85) L.z += spd * 1.5;
+  if (G.keys['k']) { R.z -= spd * 3; } else if (R.z < 1.85) R.z += spd * 1.5;
+  if (G.keys['l']) { L.x -= spd; R.x -= spd; head.swayX -= spd * 0.3; }
+  if (G.keys[';']) { L.x += spd; R.x += spd; head.swayX += spd * 0.3; }
+  if (G.keys['g']) head.guard = Math.min(1, head.guard + dt * 5); else head.guard = Math.max(0, head.guard - dt * 5);
+  head.swayX = Math.max(-0.5, Math.min(0.5, head.swayX));
+  L.x = Math.max(-1.1, Math.min(1.1, L.x)); R.x = Math.max(-1.1, Math.min(1.1, R.x));
+  L.z = Math.max(0.4, Math.min(2.6, L.z)); R.z = Math.max(0.4, Math.min(2.6, R.z));
+}
+addEventListener('keydown', e => {
+  G.keys[e.key.toLowerCase()] = true;
+  if (G.mode === 'keyboard' && G.state === 'fight' && !e.repeat) {
+    if (e.key === 'j') doPlayerPunch('L', 'jab', 0.8);
+    if (e.key === 'k') doPlayerPunch('R', 'jab', 0.8);
+    if (e.key === 'u') doPlayerPunch('L', 'hook', 0.9);
+    if (e.key === 'i') doPlayerPunch('R', 'hook', 0.9);
+    if (e.key === 'o') doPlayerPunch('L', 'upper', 1.0);
+    if (e.key === 'p') doPlayerPunch('R', 'upper', 1.0);
+  }
+  if (e.key === 'Escape' && (G.state === 'fight')) togglePause();
+});
+addEventListener('keyup', e => { G.keys[e.key.toLowerCase()] = false; });
+
+/* ================= COMBAT ================= */
+const PUNCHES = {
+  jab:   { dmg: 5,  st: 7,  reach: 4.4, speed: 9,  score: 1 },
+  hook:  { dmg: 9,  st: 12, reach: 4.0, speed: 7,  score: 2 },
+  upper: { dmg: 13, st: 16, reach: 3.6, speed: 6,  score: 3 }
+};
+const PUNCH_NAMES = { jab: 'لكم مباشر 👊', hook: 'هوك 🔄', upper: 'أبركت ⬆️' };
+let playerAttack = null;  // {type, power, hand, t, hit}
+let eTelegraph = 0;       // enemy attack warning glow
+
+function doPlayerPunch(hand, type, power) {
+  if (G.state !== 'fight' || G.paused) return;
+  if (G.stP < PUNCHES[type].st) { showMsg('noStamina'); return; }
+  if (playerAttack) return;
+  G.stP = Math.max(0, G.stP - PUNCHES[type].st);
+  G.thrownP++;
+  playerAttack = { type, power, hand, t: 0, hit: false };
+  const pn = document.getElementById('punchName');
+  pn.textContent = PUNCH_NAMES[type];
+  pn.style.opacity = 1; setTimeout(() => pn.style.opacity = 0, 500);
+}
+
+/* Player punch resolution each frame */
+function updatePlayerAttack(dt) {
+  if (!playerAttack) return;
+  const PA = playerAttack, spec = PUNCHES[PA.type];
+  PA.t += dt * spec.speed;
+  const FIST = fists[PA.hand];
+  const punchExt = Math.min(1, PA.t) * (spec.reach - 1.9);
+  // animate glove visually
+  const arm = player.arms[PA.hand];
+  arm.pivot.rotation.x = -Math.PI / 2 * Math.min(1, PA.t * 1.6);
+  const eHead = enemy.group.position;
+  if (!PA.hit && PA.t > 0.35) {
+    // hit test: fist near enemy head & within reach
+    const d = FIST.pos.distanceTo(new THREE.Vector3(eHead.x, 1.95 + enemy.group.userData.headBob || 0, eHead.z));
+    const reachOK = Math.abs(FIST.pos.z - eHead.z) < spec.reach - 2.2 + 1.2;
+    if (reachOK) {
+      PA.hit = true;
+      resolvePlayerHit(PA);
+    }
+  }
+  if (PA.t >= 1.15) {
+    arm.pivot.rotation.x = 0;
+    playerAttack = null;
+  }
+}
+
+function resolvePlayerHit(PA) {
+  const spec = PUNCHES[PA.type];
+  const eAI = enemy.ai;
+  const D = DIFF[G.difficulty];
+  // enemy defense roll
+  const roll = Math.random();
+  const headPos = new THREE.Vector3(enemy.group.position.x, 1.95, enemy.group.position.z);
+  if (roll < D.block && eAI.state !== 'attack') {
+    // blocked
+    AudioEngine.block();
+    burst(headPos, 0x7ee0ff, 8, 2.5);
+    shockwave(headPos, 0x7ee0ff);
+    enemy.group.userData.blockFlash = 1;
+    return;
+  }
+  if (roll < D.block + D.dodge && eAI.state !== 'attack') {
+    // dodged
+    enemy.group.userData.dodgeT = 0.45;
+    showMsg('dodged');
+    return;
+  }
+  const crit = Math.random() < 0.12;
+  const dmg = spec.dmg * PA.power * (crit ? 1.8 : 1);
+  G.hpE = Math.max(0, G.hpE - dmg);
+  G.landP++;
+  G.scoreP += spec.score * (crit ? 2 : 1);
+  G.combo++; G.comboT = 2.2;
+  G.maxCombo = Math.max(G.maxCombo, G.combo);
+  AudioEngine.thud(0.4 + PA.power * 0.6);
+  AudioEngine.crowdExcite(Math.min(1, G.combo / 6));
+  burst(headPos, crit ? 0xff4444 : 0xffdd66, crit ? 22 : 12, 3.5);
+  shockwave(headPos, 0xffffff);
+  damageFlash(headPos);
+  speedBurst(headPos);
+  G.shake = Math.min(1, 0.25 + PA.power * 0.5 + (crit ? 0.3 : 0));
+  enemy.group.userData.hurtT = 0.45;
+  enemy.ai.stun = Math.max(enemy.ai.stun || 0, PA.type === 'upper' ? 0.5 : 0.2);
+  // knockback
+  enemy.group.userData.kb = 0.35 * PA.power;
+  if (crit) announce('ضربة حرجة!', 600);
+  if (PA.type === 'upper' && PA.power > 0.7) G.hitstop = 0.09;
+  if (G.hpE <= 0) startKO('player');
+  else if (G.hpE < 30 && !eAI.desperate) { eAI.desperate = true; eAI.state = 'approach'; }
+}
+
+/* ---- Enemy AI ---- */
+function updateEnemyAI(dt) {
+  const eAI = enemy.ai, D = DIFF[G.difficulty];
+  const g = enemy.group;
+  g.userData.hurtT = Math.max(0, (g.userData.hurtT || 0) - dt);
+  g.userData.dodgeT = Math.max(0, (g.userData.dodgeT || 0) - dt);
+  g.userData.blockFlash = Math.max(0, (g.userData.blockFlash || 0) - dt * 3);
+  enemy.eyeMat.color.setRGB(1, 1 - eTelegraph, 1 - eTelegraph); // white -> red telegraph
+  eTelegraph = Math.max(0, eTelegraph - dt * 2.2);
+  eAI.stun = Math.max(0, (eAI.stun || 0) - dt);
+  if (eAI.stun > 0 || G.state !== 'fight' || G.paused) return;
+
+  const pHead = new THREE.Vector3(player.group.position.x + head.swayX, 1.95, player.group.position.z);
+  const dist = Math.abs(g.position.z - player.group.position.z);
+  eAI.t -= dt * D.speed;
+
+  switch (eAI.state) {
+    case 'idle':
+      if (eAI.t <= 0) {
+        const r = Math.random();
+        if (dist > 2.2) eAI.state = 'approach';
+        else if (r < D.aggr) startEnemyAttack();
+        else if (r < D.aggr + 0.3) eAI.state = 'circle';
+        else eAI.state = 'guard';
+        eAI.t = 0.4 + Math.random() * 0.6 / D.speed;
+      }
+      break;
+    case 'approach':
+      g.position.z += dt * 1.6 * D.speed;
+      g.position.x += (player.group.position.x - g.position.x) * dt * 1.2;
+      if (dist < 2.1) { eAI.state = 'idle'; eAI.t = 0.15; }
+      break;
+    case 'circle':
+      eAI.swayX = Math.sin(performance.now() / 400) * 0.7;
+      g.position.x += (eAI.swayX - g.position.x) * dt * 2;
+      if (eAI.t <= 0) { eAI.state = 'idle'; eAI.t = 0.2; }
+      break;
+    case 'guard':
+      enemy.arms.L.pivot.rotation.x = -1.9; enemy.arms.R.pivot.rotation.x = -1.9;
+      if (eAI.t <= 0) {
+        enemy.arms.L.pivot.rotation.x = 0; enemy.arms.R.pivot.rotation.x = 0;
+        eAI.state = 'idle'; eAI.t = 0.2;
+        if (Math.random() < D.aggr) startEnemyAttack();
+      }
+      break;
+    case 'attack': updateEnemyAttack(dt); break;
+    case 'retreat':
+      g.position.z -= dt * 2.2;
+      if (g.position.z < -2.6 || eAI.t <= 0) { eAI.state = 'idle'; eAI.t = 0.3; }
+      break;
+  }
+  // keep inside ring
+  g.position.x = Math.max(-3.4, Math.min(3.4, g.position.x));
+  g.position.z = Math.max(-3.6, Math.min(2.4, g.position.z));
+}
+
+function startEnemyAttack() {
+  const eAI = enemy.ai;
+  const types = ['jab', 'jab', 'hook', 'upper'];
+  eAI.attack = { type: types[(Math.random() * types.length) | 0], t: 0, hitDone: false };
+  eAI.state = 'attack';
+  eTelegraph = 1; // red flash warning ~0.45s before strike
+  AudioEngine.whoosh();
+}
+
+function updateEnemyAttack(dt) {
+  const eAI = enemy.ai, a = eAI.attack, g = enemy.group;
+  a.t += dt * (a.type === 'jab' ? 6.5 : 5);
+  const arm = enemy.arms[a.type === 'upper' ? 'L' : (Math.random() < 0.5 ? 'L' : 'R')];
+  arm.pivot.rotation.x = -Math.PI / 2 * Math.min(1, a.t * 1.4);
+  // strike moment
+  if (!a.hitDone && a.t > 0.45) {
+    a.hitDone = true;
+    const reach = a.type === 'jab' ? 5.4 : 4.9;
+    const dist = Math.abs(g.position.z - player.group.position.z);
+    if (dist < reach) {
+      // player defense?
+      if (G.mode === 'cam' && Input.dodge !== 0 && Math.random() < 0.75) {
+        showMsg('youDodged');
+      } else if (head.guard > 0.55 && G.stP > 5) {
+        const chip = PUNCHES[a.type].dmg * DIFF[G.difficulty].dmg * 0.25;
+        G.hpP = Math.max(0, G.hpP - chip);
+        G.stP = Math.max(0, G.stP - PUNCHES[a.type].st * 0.8);
+        AudioEngine.block();
+        burst(new THREE.Vector3(player.group.position.x, 1.9, player.group.position.z + 0.3), 0x7ee0ff, 10, 3);
+        document.getElementById('guardIcon').style.opacity = 1;
+        setTimeout(() => document.getElementById('guardIcon').style.opacity = 0, 400);
+      } else {
+        const dmg = PUNCHES[a.type].dmg * DIFF[G.difficulty].dmg;
+        G.hpP = Math.max(0, G.hpP - dmg);
+        G.scoreE += PUNCHES[a.type].score;
+        G.landE++;
+        G.combo = 0;
+        AudioEngine.thud(0.7);
+        G.shake = Math.min(1, G.shake + 0.55);
+        const hp = new THREE.Vector3(player.group.position.x + head.swayX, 1.95, player.group.position.z - 0.25);
+        burst(hp, 0xff6655, 14, 3);
+        damageFlash(hp);
+        G.flashRed = 0.5;
+        if (G.hpP <= 0) startKO('enemy');
+      }
+    }
+  }
+  if (a.t >= 1.1) {
+    enemy.arms.L.pivot.rotation.x = 0; enemy.arms.R.pivot.rotation.x = 0;
+    eAI.attack = null;
+    eAI.state = Math.random() < 0.4 ? 'retreat' : 'idle';
+    eAI.t = (0.5 + Math.random()) / DIFF[G.difficulty].speed;
+  }
+}
+
+/* ================= ROUNDS / FLOW ================= */
+let announceTimer = null;
+function announce(txt, dur) {
+  const el = document.getElementById('announce');
+  el.textContent = txt; el.classList.add('show');
+  clearTimeout(announceTimer);
+  announceTimer = setTimeout(() => el.classList.remove('show'), dur || 1200);
+  drawScreen(txt, G.roundLbl ? '' : '', '#ff5555');
+}
+function showMsg(kind) {
+  const m = {
+    noStamina: '⚡ لا طاقة! خذ نفساً',
+    dodged: '💨 الخصم مراوغ!',
+    youDodged: '💨 مراوغة رائعة!'
+  }[kind];
+  const el = document.getElementById('camMsg');
+  el.textContent = m; el.classList.remove('hidden');
+  clearTimeout(showMsg._t);
+  showMsg._t = setTimeout(() => el.classList.add('hidden'), 1200);
+}
+
+function startKO(winner) {
+  if (G.state === 'ko') return;
+  G.state = 'ko'; G.stats.winner = winner;
+  G.slowmo = 0.25;
+  AudioEngine.koSlow(); AudioEngine.crowdExcite(1);
+  announce('ضربة قاضية! KO', 2500);
+  drawScreen('K.O.', winner === 'player' ? 'KING OF THE RING' : 'DOWN', '#ff3333');
+  const loser = winner === 'player' ? enemy : player;
+  loser.group.userData.koFall = 0.0001;
+  setTimeout(() => endGame(winner, 'ko'), 3200);
+}
+
+function endRound() {
+  if (G.state !== 'fight') return;
+  G.state = 'roundend';
+  AudioEngine.bell(1);
+  announce('نهاية الجولة ' + G.round, 2000);
+  setTimeout(() => {
+    if (G.round >= G.rounds) return endGame(G.hpP >= G.hpE ? 'player' : 'enemy', 'points');
+    G.round++;
+    G.hpP = Math.min(100, G.hpP + 20); G.hpE = Math.min(100, G.hpE + 20);
+    G.stP = 100; G.stE = 100;
+    G.timeLeft = G.roundTime;
+    // reset positions
+    player.group.position.set(0, 0, 2.6); enemy.group.position.set(0, 0, -2.6);
+    enemy.ai.state = 'idle'; enemy.ai.t = 1;
+    G.state = 'fight';
+    AudioEngine.bell(1);
+    announce('الجولة ' + G.round, 1600);
+    drawScreen('ROUND ' + G.round, 'FIGHT', '#f5c542');
+  }, 2600);
+}
+
+function endGame(winner, how) {
+  G.state = 'over';
+  const win = winner === 'player';
+  document.getElementById('goTitle').textContent = win ? '🏆 انتصار!' : '💀 هزيمة';
+  document.getElementById('goTitle').style.filter = win ? 'none' : 'grayscale(1) hue-rotate(300deg)';
+  const acc = G.thrownP ? Math.round(G.landP / G.thrownP * 100) : 0;
+  document.getElementById('goStats').innerHTML =
+    (how === 'ko' ? 'انتصار بالضربة القاضية 🥊' : 'انتصار بالنقاط') +
+    '<br><br>🎯 دقة الضربات: <b style="color:var(--gold)">' + acc + '%</b> (' + G.landP + '/' + G.thrownP + ')' +
+    '<br>🔥 أفضل سلسلة: <b style="color:var(--gold)">' + G.maxCombo + ' ضربات متتالية</b>' +
+    '<br>⭐ النقاط: أنت <b style="color:var(--gold)">' + G.scoreP + '</b> — ' + G.scoreE + ' الخصم' +
+    '<br>📊 الضربات الناجحة: ' + G.landP + ' لك / ' + G.landE + ' عليك';
+  if (win) AudioEngine.bell(3);
+  showOverlay('gameover');
+}
+
+/* ================= HUD ================= */
+const $ = id => document.getElementById(id);
+function updateHUD() {
+  $('hpP').style.width = G.hpP + '%';
+  $('hpE').style.width = G.hpE + '%';
+  $('stP').style.width = G.stP + '%';
+  $('stE').style.width = G.stE + '%';
+  $('dmgP').style.width = (100 - G.hpP) + '%';
+  $('dmgE').style.width = (100 - G.hpE) + '%';
+  const t = Math.max(0, Math.ceil(G.timeLeft));
+  $('timer').textContent = Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0');
+  $('timer').style.color = t <= 10 ? '#ff5555' : '#fff';
+  $('roundLbl').textContent = 'الجولة ' + G.round + ' / ' + G.rounds;
+  $('scoreLbl').textContent = 'النقاط: ' + G.scoreP + ' — ' + G.scoreE;
+  const c = $('combo');
+  if (G.combo >= 2) {
+    c.textContent = G.combo + 'x 🔥';
+    c.classList.add('pop');
+  } else c.classList.remove('pop');
+}
+function showOverlay(id) {
+  document.querySelectorAll('.overlay').forEach(o => o.classList.add('hidden'));
+  if (id) $(id).classList.remove('hidden');
+}
+
+/* ================= ANIMATION ================= */
+function animateBoxer(b, isPlayer, time, dt) {
+  const g = b.group;
+  const idleBob = Math.sin(time * 2.2) * 0.03;
+  const hurt = g.userData.hurtT || 0;
+  const block = g.userData.blockFlash || 0;
+  g.position.y = idleBob;
+  // hurt wobble
+  if (hurt > 0) {
+    g.rotation.z = Math.sin(time * 40) * 0.06 * hurt;
+    g.position.x += (Math.random() - .5) * 0.02;
+  } else g.rotation.z = 0;
+  // guard pose mix
+  const guardAmt = isPlayer ? head.guard : (enemy.ai.state === 'guard' ? 1 : 0);
+  if (!playerAttack || !isPlayer) {
+    const gx = -0.5 - guardAmt * 1.3;
+    if (!isPlayer || !playerAttack) {
+      b.arms.L.pivot.rotation.x += (gx - b.arms.L.pivot.rotation.x) * dt * 8;
+      b.arms.R.pivot.rotation.x += (gx - b.arms.R.pivot.rotation.x) * dt * 8;
+    }
+  }
+  if (block > 0) { b.arms.L.pivot.rotation.x = -1.9; b.arms.R.pivot.rotation.x = -1.9; }
+  // head dodge (enemy) / sway (player)
+  if (g.userData.dodgeT > 0) {
+    b.headG.position.x = Math.sin(g.userData.dodgeT * 20) * 0.35;
+  } else if (isPlayer) {
+    b.headG.position.x = head.swayX * 0.8;
+    b.headG.position.y = 2.05 + Math.sin(time * 2.2) * 0.02 - (1 - Math.min(1, G.hpP / 60)) * 0.1;
+  } else {
+    b.headG.position.x *= 0.9;
+  }
+  // KO fall
+  if (g.userData.koFall !== undefined) {
+    g.userData.koFall += dt;
+    const k = Math.min(1, g.userData.koFall * 1.4);
+    g.rotation.x = -k * Math.PI / 2 * (isPlayer ? -1 : 1);
+    g.position.y = idleBob - k * 0.15;
+    return;
+  }
+  // knockback decay
+  if (g.userData.kb) {
+    g.position.z += (isPlayer ? 1 : -1) * g.userData.kb * dt * 8;
+    g.userData.kb = Math.max(0, g.userData.kb - dt);
+  }
+}
+
+function updateFistsVisual(dt) {
+  // place gloves at tracked positions
+  player.arms.L.glove.getWorldPosition(_v1);
+  const targetL = fists.L.pos, targetR = fists.R.pos;
+  // convert world target into local of glove parent
+  player.arms.L.glove.parent.worldToLocal(_v2.copy(targetL));
+  player.arms.R.glove.parent.worldToLocal(_v3.copy(targetR));
+  const s = 1 - Math.pow(0.000001, dt);
+  player.arms.L.glove.position.lerp(_v2, s);
+  player.arms.R.glove.position.lerp(_v3, s);
+}
+const _v1 = new THREE.Vector3(), _v2 = new THREE.Vector3(), _v3 = new THREE.Vector3();
+
+function updateEffects(dt) {
+  sparks.forEach(s => {
+    if (s.life <= 0) { s.m.visible = false; return; }
+    s.life -= dt;
+    s.m.position.addScaledVector(s.v, dt);
+    s.v.y -= 9 * dt;
+    s.m.material.opacity = Math.max(0, s.life * 3);
+    s.m.material.transparent = true;
+  });
+  rings.forEach(r => {
+    if (r.life <= 0) { r.m.visible = false; return; }
+    r.life -= dt;
+    r.m.scale.setScalar(1 + (0.3 - r.life) * 9);
+    r.m.material.opacity = r.life * 3;
+  });
+  speedLines.forEach(s => {
+    if (s.life <= 0) { s.m.material.opacity = 0; return; }
+    s.life -= dt;
+    s.m.material.opacity = s.life * 4;
+    s.m.scale.y = 1 + (0.25 - s.life) * 12;
+  });
+  flashA = Math.max(0, flashA - dt * 3.5);
+  flashMesh.material.opacity = flashA;
+  flashMesh.scale.setScalar(1 + (1 - flashA) * 0.6);
+  // red vignette
+  if (G.flashRed > 0) {
+    G.flashRed -= dt * 1.4;
+    scene.fog.color.setRGB(0.28 * G.flashRed + 0.03, 0.03, 0.06);
+  } else scene.fog.color.set(0x07070f);
+}
+
+function updateCrowd(time) {
+  const excite = G.state === 'ko' ? 1 : (G.combo >= 3 ? 0.6 : 0.15);
+  for (let i = 0; i < CROWD_N; i++) {
+    const c = crowdBase[i];
+    const bounce = Math.abs(Math.sin(time * (2 + excite * 4) + c.phase)) * (0.12 + excite * 0.35);
+    dummy.position.set(c.x, c.y + bounce, c.z);
+    dummy.lookAt(0, c.y, 0);
+    dummy.updateMatrix();
+    crowdInst.setMatrixAt(i, dummy.matrix);
+  }
+  crowdInst.instanceMatrix.needsUpdate = true;
+}
+
+/* ================= CAMERA ================= */
+let camShakeT = 0;
+function updateCamera(dt, time) {
+  G.shake = Math.max(0, G.shake - dt * 2.2);
+  camShakeT += dt * 40;
+  const sx = Math.sin(camShakeT * 1.3) * G.shake * 0.12;
+  const sy = Math.cos(camShakeT * 1.7) * G.shake * 0.1;
+  // dynamic framing: midpoint of fighters, punch-zoom
+  const mid = (player.group.position.z + enemy.group.position.z) / 2;
+  const zoom = playerAttack ? 0.7 : 0;
+  camera.position.x += (head.swayX * 0.6 + sx - camera.position.x) * dt * 4;
+  camera.position.y += (3.0 + sy + zoom * 0.2 - camera.position.y) * dt * 4;
+  camera.position.z += (9.2 - zoom - camera.position.z) * dt * 4;
+  camera.lookAt(0, 1.6, mid * 0.4);
+}
+
+/* ================= TIMER ================= */
+function updateTimer(dt) {
+  if (G.state !== 'fight' || G.paused) return;
+  G.timeLeft -= dt;
+  if (G.timeLeft <= 0) { G.timeLeft = 0; endRound(); }
+  // regen stamina
+  G.stP = Math.min(100, G.stP + dt * (Input.guard > 0.5 ? 3 : 9));
+  G.stE = Math.min(100, G.stE + dt * 8);
+  // combo decay
+  if (G.comboT > 0) { G.comboT -= dt; if (G.comboT <= 0) G.combo = 0; }
+  // punch queue from camera
+  while (Input.punchQueue.length) {
+    const p = Input.punchQueue.shift();
+    doPlayerPunch(p.hand, p.type, p.power);
+  }
+}
+
+/* ================= MAIN LOOP ================= */
+const clock = new THREE.Clock();
+let acc = 0;
+function loop() {
+  requestAnimationFrame(loop);
+  let dt = Math.min(0.05, clock.getDelta()) * G.slowmo;
+  if (G.hitstop > 0) { G.hitstop -= dt; dt *= 0.12; }
+  const time = clock.elapsedTime;
+  if (!G.paused) {
+    updateTimer(dt);
+    updatePlayerTargets(dt);
+    updateKeyboardInput(dt);
+    updatePlayerAttack(dt);
+    updateEnemyAI(dt);
+    animateBoxer(player, true, time, dt);
+    animateBoxer(enemy, false, time, dt);
+    updateFistsVisual(dt);
+    updateEffects(dt);
+    updateCrowd(time);
+  }
+  updateCamera(dt, time);
+  updateHUD();
+  renderer.render(scene, camera);
+}
+
+/* ================= GAME FLOW ================= */
+function startFight() {
+  G.state = 'fight'; G.paused = false;
+  G.round = 1; G.timeLeft = G.roundTime;
+  G.hpP = G.hpE = 100; G.stP = G.stE = 100;
+  G.scoreP = G.scoreE = 0; G.landP = G.landE = 0; G.thrownP = 0;
+  G.combo = 0; G.maxCombo = 0; G.slowmo = 1;
+  player.group.position.set(0, 0, 2.6);
+  player.group.rotation.set(0, Math.PI, 0);
+  player.group.userData = {};
+  enemy.group.position.set(0, 0, -2.6);
+  enemy.group.rotation.set(0, 0, 0);
+  enemy.group.userData = {};
+  enemy.ai = { state: 'idle', t: 1.5, attack: null, swayX: 0 };
+  showOverlay(null);
+  $('hud').classList.remove('hidden');
+  if (G.mode === 'cam') { $('camWrap').classList.remove('hidden'); $('gestureHint').classList.remove('hidden'); }
+  AudioEngine.crowdStart();
+  // countdown
+  let n = 3;
+  G.state = 'countdown';
+  announce(n, 700); AudioEngine.count(n);
+  const iv = setInterval(() => {
+    n--;
+    if (n > 0) { announce(n, 700); AudioEngine.count(n); }
+    else {
+      clearInterval(iv);
+      announce('FIGHT! 🥊', 900); AudioEngine.count(0); AudioEngine.bell(1);
+      drawScreen('FIGHT', 'KING OF THE RING', '#f5c542');
+      G.state = 'fight';
+    }
+  }, 800);
+}
+
+function togglePause() {
+  if (G.state !== 'fight' && !G.paused) return;
+  G.paused = !G.paused;
+  showOverlay(G.paused ? 'pauseMenu' : null);
+  if (!G.paused) showOverlay(null);
+}
+
+/* ---- Menu wiring ---- */
+$('diffSel').addEventListener('change', e => G.difficulty = e.target.value);
+$('roundSel').addEventListener('change', e => G.rounds = parseInt(e.target.value));
+$('btnCam').addEventListener('click', () => {
+  AudioEngine.init();
+  G.mode = 'cam';
+  showOverlay('calib');
+  const status = $('calibStatus'), bar = $('calibBar');
+  setupHandTracking(
+    () => { // calibrated!
+      $('calib').classList.add('hidden');
+      startFight();
+    },
+    (p) => {
+      bar.style.width = (p * 100) + '%';
+      status.textContent = p > 0 ? '⏳ ثبّت يديك... ' + Math.round(p * 100) + '%' : '🔍 البحث عن اليدين...';
+      if (p > 0) status.textContent += ' (ثبّت وضعية الحارس)';
+    }
+  );
+  // skip calibration if camera blocked
+  setTimeout(() => {
+    if (camError) {
+      status.textContent = '⚠️ تعذّر الوصول للكاميرا — جرّب الوضع التجريبي';
+      status.style.color = '#ff7777';
+    }
+  }, 4000);
+});
+$('btnKey').addEventListener('click', () => { AudioEngine.init(); G.mode = 'keyboard'; startFight(); });
+$('btnAgain').addEventListener('click', () => { showOverlay('menu'); });
+$('btnMenu').addEventListener('click', () => { $('hud').classList.add('hidden'); $('camWrap').classList.add('hidden'); $('gestureHint').classList.add('hidden'); showOverlay('menu'); });
+$('btnResume').addEventListener('click', togglePause);
+$('btnQuit').addEventListener('click', () => { G.paused = false; endGame('enemy', 'ko'); });
+
+/* keyboard punch help in-game overlay (keyboard mode) */
+addEventListener('keydown', e => {
+  if (e.key === 'm') AudioEngine.init();
+});
+
+/* ================= BOOT ================= */
+$('loading').style.display = 'none';
+showOverlay('menu');
+drawScreen('KOTR', 'ARE YOU READY?', '#f5c542');
+loop();
+</script>
+</body>
+</html>
