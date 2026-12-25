@@ -1482,27 +1482,18 @@
 
             static async fetchKp() {
                 const data = await this.fetchWithRetry('https://services.swpc.noaa.gov/products/noaa-planetary-k-index.json', {}, 3, 1000);
-                let last = null;
-                for (let i = data.length - 1; i >= 1; i--) {
-                    if (data[i][1] !== null && !isNaN(parseFloat(data[i][1]))) {
-                        last = data[i];
-                        break;
-                    }
-                }
-                ST.kp = last ? parseFloat(last[1]) : 1.0;
+                // NOAA sends objects { Kp }; older answers were rows [time, kp].
+                const values = data.map((r) => parseFloat(Array.isArray(r) ? r[1] : r.Kp)).filter((v) => !isNaN(v));
+                if (!values.length) throw new Error('Kp unavailable');
+                ST.kp = values[values.length - 1];
             }
 
             static async fetchSolarWind() {
-                const data = await this.fetchWithRetry('https://services.swpc.noaa.gov/products/solar-wind/plasma-1-day.json', {}, 3, 1000);
-                let last = null;
-                for (let i = data.length - 1; i >= 1; i--) {
-                    if (data[i][1] !== null && data[i][2] !== null &&
-                        !isNaN(parseFloat(data[i][1])) && !isNaN(parseFloat(data[i][2]))) {
-                        last = data[i];
-                        break;
-                    }
-                }
-                ST.sw = last ? { density: parseFloat(last[1]), speed: parseFloat(last[2]) } : { density: 5.0, speed: 400 };
+                const data = await this.fetchWithRetry('https://services.swpc.noaa.gov/json/rtsw/rtsw_wind_1m.json', {}, 3, 1000);
+                const good = data.filter((r) => r.proton_density !== null && r.proton_speed !== null).sort((a, b) => (a.time_tag < b.time_tag ? 1 : -1));
+                const now = good.find((r) => r.active) || good[0];
+                if (!now) throw new Error('solar wind unavailable');
+                ST.sw = { density: now.proton_density, speed: Math.round(now.proton_speed) };
             }
 
             static async fetchAladhan() {
