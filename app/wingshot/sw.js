@@ -1,13 +1,13 @@
-const CACHE_NAME = 'wingshot-offline-v1';
+const CACHE_NAME = 'wingshot-offline-v2';
 const PRECACHE_URLS = [
-  '/',
-  '/manifest.webmanifest',
-  '/icons/wingshot-icon.svg',
-  '/models/hand_landmarker.task',
-  '/mediapipe/wasm/vision_wasm_internal.js',
-  '/mediapipe/wasm/vision_wasm_internal.wasm',
-  '/mediapipe/wasm/vision_wasm_module_internal.js',
-  '/mediapipe/wasm/vision_wasm_module_internal.wasm',
+  './',
+  './manifest.webmanifest',
+  './icons/wingshot-icon.svg',
+  './models/hand_landmarker.task',
+  './mediapipe/wasm/vision_wasm_internal.js',
+  './mediapipe/wasm/vision_wasm_internal.wasm',
+  './mediapipe/wasm/vision_wasm_module_internal.js',
+  './mediapipe/wasm/vision_wasm_module_internal.wasm',
 ];
 
 self.addEventListener('install', (event) => {
@@ -24,7 +24,7 @@ self.addEventListener('activate', (event) => {
     caches
       .keys()
       .then((keys) =>
-        Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+        Promise.all(keys.filter((k) => k.startsWith('wingshot-offline-') && k !== CACHE_NAME).map((k) => caches.delete(k)))
       )
       .then(() => self.clients.claim())
   );
@@ -37,7 +37,7 @@ self.addEventListener('fetch', (event) => {
   if (url.origin !== self.location.origin) return;
 
   // Cache-first for heavy static MediaPipe WASM & model files; network-first for app shell
-  if (url.pathname.startsWith('/models/') || url.pathname.startsWith('/mediapipe/')) {
+  if (url.pathname.includes('/models/') || url.pathname.includes('/mediapipe/')) {
     event.respondWith(
       caches.match(req).then(
         (cached) =>

@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0b0e0d" />
+    <link rel="icon" type="image/svg+xml" href="assets/icon.svg" />
+    <link rel="stylesheet" href="assets/style.css" />
+    <title>ملاحظات نوما — Nuoma Notes</title>
+  </head>
+  <body>
+    <main class="app">
+      <header class="head">
+        <img src="assets/icon.svg" alt="" class="mark" width="40" height="40" />
+        <div>
+          <h1>ملاحظات نوما</h1>
+          <p class="tag">تعمل بالكامل دون اتصال · ملف ‎.abj واحد</p>
+        </div>
+        <button id="lang-toggle" type="button" aria-label="English">EN</button>
+      </header>
+
+      <form id="note-form" class="composer">
+        <input
+          id="note-input"
+          type="text"
+          autocomplete="off"
+          placeholder="اكتب ملاحظة جديدة…"
+        />
+        <button type="submit" id="add-btn">إضافة</button>
+      </form>
+
+      <ul id="notes" class="notes"></ul>
+      <p id="empty" class="empty">لا ملاحظات بعد — أول ملاحظة تُحفظ محلياً على جهازك.</p>
+
+      <footer class="foot">
+        <span id="count" class="count"></span>
+        <span class="sealed">مخزَّنة محلياً · localStorage (نسخة تجريبية)</span>
+      </footer>
+    </main>
+    <script src="assets/app.js"></script>
+  </body>
+</html>

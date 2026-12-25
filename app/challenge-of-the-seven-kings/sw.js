@@ -1,7 +1,7 @@
 /* Challenge of the Seven Kings — offline-first service worker.
    Precaches the app shell; cache-first for hashed static assets and
    stage artwork so the whole game replays offline after one visit. */
-const VERSION = 'cos7k-v1';
+const VERSION = 'cos7k-v2';
 const SHELL = [
   './',
   './index.html',
@@ -26,7 +26,7 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== VERSION).map((k) => caches.delete(k)))
+      Promise.all(keys.filter((k) => k.startsWith('cos7k-') && k !== VERSION).map((k) => caches.delete(k)))
     ).then(() => self.clients.claim())
   );
 });

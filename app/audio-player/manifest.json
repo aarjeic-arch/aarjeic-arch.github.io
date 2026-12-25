@@ -2,7 +2,7 @@
   "name": "Nouma 3D Audio Player",
   "short_name": "Nouma",
   "description": "A fully 3D interactive, offline audio visualizer and player.",
-  "start_url": "/",
+  "start_url": "./",
   "display": "standalone",
   "background_color": "#03050a",
   "theme_color": "#03050a",

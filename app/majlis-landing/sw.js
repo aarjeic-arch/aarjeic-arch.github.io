@@ -1,5 +1,5 @@
 /* Majlis Landing — offline-first service worker. Precaches the full static site. */
-const CACHE_NAME = 'majlis-yawm-alqiyamah-v1';
+const CACHE_NAME = 'majlis-yawm-alqiyamah-v2';
 const PRECACHE = [
     "./",
     "./index.html",
@@ -40,7 +40,7 @@ self.addEventListener('install', (e) => {
 self.addEventListener('activate', (e) => {
   e.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k.startsWith('majlis-yawm-alqiyamah-') && k !== CACHE_NAME).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
