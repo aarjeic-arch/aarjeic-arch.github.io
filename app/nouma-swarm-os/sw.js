@@ -2,7 +2,7 @@
    Precaches the app shell at install, serves cache-first for same-origin
    static assets, network-first for pages, and never intercepts the local
    gateway WebSocket or Supabase API calls. */
-const CACHE = 'nouma-swarm-os-v3';
+const CACHE = 'nouma-swarm-os-v4';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon.svg'];
 
 self.addEventListener('install', (event) => {
